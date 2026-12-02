@@ -29,6 +29,7 @@ import { factsFor, type FactsStatus } from "@/lib/card-facts";
 import { attributeFilters, EMPTY_FILTER, formatQuery, isFilterActive, matchCard, parseQuery, withoutAttributeFilters, type CardFilter, type FilterResult } from "@/lib/card-filter";
 import { clearCounts, clearMessage, clearSummary, type ClearScope } from "@/lib/clear";
 import { decklistNotes, findDecklist, isBasicCard, withDecklist } from "@/lib/decklist";
+import { artSourceLabel } from "@/lib/art-source";
 import { artIdsOf, pdfIdsInEdition } from "@/lib/group";
 import {
   applyListQuantities,
@@ -38,6 +39,7 @@ import {
   copyCount,
   droppedSavedCardIds,
   hasToneChoice,
+  lessTextCount,
   newPair,
   oversizedDeckWarning,
   randomizeUnlocked,
@@ -75,6 +77,9 @@ const orList = (items: string[]) => (items.length < 2 ? items.join("") : `${item
 
 /** The time a change is saved with. Called from event handlers only. */
 const nowStamp = () => new Date().toISOString();
+
+const LESS_TEXT_NOTICE = (count: number) =>
+  `All cards did not add the ${count} Less Text Variant${count === 1 ? "" : "s"}. If you want Less Text versions in your deck, add them manually from the Less Text Variants section.`;
 
 /** The three back lists in the card editor. */
 const BACK_LABELS: Record<BackKind, string> = { cardback: "Card Back", alt: "Alt Back", token: "Token Backs" };
@@ -134,6 +139,8 @@ export function BuilderView({
   const [cleared, setCleared] = useState<{ scope: ClearScope; deckId: string; before: SavedCard[]; after: string; status: string; undo: string } | null>(null);
   const [artTarget, setArtTarget] = useState<{ cardId: string; pairIndex: number; side: "front" | "back" } | null>(null);
   const [backsOpen, setBacksOpen] = useState(false);
+  // Set when All cards is pressed on a deck that has Less Text Variants, to say they were not added.
+  const [lessTextNotice, setLessTextNotice] = useState<string | null>(null);
   /** The back list shown in the card editor. Null opens on the list of the card's current pick, or Card Back. */
   const [backTab, setBackTab] = useState<BackKind | null>(null);
   const [xml, setXml] = useState<string | null>(null);
@@ -203,14 +210,15 @@ export function BuilderView({
   const shown = (card: DeckCard) => results.get(card.id)?.result === "shown";
   const mains = edition.cards.filter((card) => card.role === "main" && shown(card));
   const tokens = edition.cards.filter((card) => card.role === "token" && shown(card));
-  const extras = edition.cards.filter((card) => card.role === "extra" && shown(card));
+  const extras = edition.cards.filter((card) => card.role === "extra" && !card.lessText && shown(card));
+  const lessTexts = edition.cards.filter((card) => card.lessText && shown(card));
   const leftOut = lookup && needsFacts ? edition.cards.filter((card) => results.get(card.id)?.result === "unknown").length : 0;
   // The "unmatched" marker only shows while filtering, so the plain deck view looks as before.
   const factsMark = (card: DeckCard): FactsStatus | undefined => {
     const status = results.get(card.id)?.status;
     return filtering && lookup && status !== "matched" ? status : undefined;
   };
-  const shownIds = new Set([...mains, ...tokens, ...extras].map((card) => card.id));
+  const shownIds = new Set([...mains, ...tokens, ...extras, ...lessTexts].map((card) => card.id));
   const allSummary = clearSummary(draft.cards);
   const shownSummary = clearSummary(draft.cards, shownIds);
   const undoable = cleared && cleared.deckId === draft.id && cleared.after === JSON.stringify(draft.cards) ? cleared : null;
@@ -226,6 +234,7 @@ export function BuilderView({
 
   function commit(next: SavedDeck) {
     setCleared(null);
+    setLessTextNotice(null);
     onChange({ ...next, updatedAt: nowStamp() });
   }
 
@@ -288,7 +297,10 @@ export function BuilderView({
 
   function runAll() {
     commit({ ...draft, cards: selectAllCards(edition, draft.cards, tone) });
-    onToast("Added 1 of each missing card; kept your existing picks.");
+    const less = lessTextCount(edition);
+    // commit() clears the notice, so it is set after.
+    setLessTextNotice(less > 0 ? LESS_TEXT_NOTICE(less) : null);
+    onToast(less > 0 ? "Added 1 of each missing card except the Less Text Variants; kept your existing picks." : "Added 1 of each missing card; kept your existing picks.");
   }
 
   function runRandom() {
@@ -352,6 +364,7 @@ export function BuilderView({
   const artOverride = artCard ? overrides.get(artCard.id) : undefined;
   const artBackTab: BackKind = backTab ?? artOverride?.kind ?? "cardback";
   const artOwnBack = artCard?.faces[1];
+  const hasLessText = lessTextCount(edition) > 0;
   const sectionLabel = edition.printType === "partial_foil" ? "Partial Foil" : "Foil / Non-Foil";
 
   const deckPane = (
@@ -391,11 +404,14 @@ export function BuilderView({
     <div className="flex flex-col gap-6">
       <AddGroup title="Tokens" cards={tokens} empty={filtering ? "No tokens match the filter." : "No tokens in this deck."} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
       <AddGroup title="Extras" cards={extras} empty={filtering ? "No extras match the filter." : "No sideboard or extra cards in this deck."} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
+      {hasLessText ? (
+        <AddGroup title="Less Text Variants" cards={lessTexts} empty="No Less Text Variants match the filter." byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
+      ) : null}
     </div>
   );
 
   // Desktop side column: a long Extras (or Tokens) list becomes one tile that opens an overlay.
-  const sideGroup = (kind: "tokens" | "extras", title: string, cards: DeckCard[], empty: string) =>
+  const sideGroup = (kind: "tokens" | "extras" | "lesstext", title: string, cards: DeckCard[], empty: string) =>
     usesSideTile(kind, cards.length) ? (
       <SideTile
         kind={kind}
@@ -426,6 +442,7 @@ export function BuilderView({
     <div className="flex flex-col gap-6">
       {sideGroup("tokens", "Tokens", tokens, filtering ? "No tokens match the filter." : "No tokens in this deck.")}
       {sideGroup("extras", "Extras", extras, filtering ? "No extras match the filter." : "No sideboard or extra cards in this deck.")}
+      {hasLessText ? sideGroup("lesstext", "Less Text Variants", lessTexts, "No Less Text Variants match the filter.") : null}
     </div>
   );
 
@@ -552,7 +569,7 @@ export function BuilderView({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="secondary" onClick={runAll}>
+        <Button type="button" variant="secondary" title={hasLessText ? "Add 1 of every card. Less Text Variants are not included; add those yourself from the Less Text Variants section." : undefined} onClick={runAll}>
           All cards
         </Button>
         <Button type="button" variant="secondary" onClick={runRandom}>
@@ -580,6 +597,12 @@ export function BuilderView({
           {bracket && !bracket.includes(" ") ? ` · bracket ${bracket}` : bracket ? ` · ${bracket}` : ""}
         </p>
       </div>
+
+      {lessTextNotice ? (
+        <p role="status" data-less-text-notice="" className="rounded-2xl border border-amber-300/40 bg-amber-200/10 px-4 py-2 text-sm text-amber-100">
+          {lessTextNotice}
+        </p>
+      ) : null}
 
       {undoable ? (
         <div role="status" data-clear-undo="" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/40 bg-card px-4 py-2 text-sm">
@@ -662,7 +685,7 @@ export function BuilderView({
         </details>
       )}
 
-      <p className="pb-6 text-xs text-muted-foreground lg:pb-20">Card designs by Beespair. A deck list sets the opening counts, basic lands included. Without a list, basic lands never open at 0. Main-deck tokens never open at 0. Random rerolls unlocked main-deck cards to one print. All cards does the same, and leaves a black-and-white-only card at zero until you add it. Add another art when you want a second file of the same card.</p>
+      <p className="pb-6 text-xs text-muted-foreground lg:pb-20">Card designs by Beespair. A deck list sets the opening counts, basic lands included. Without a list, basic lands never open at 0. Main-deck tokens never open at 0. Random rerolls unlocked main-deck cards to one print. All cards does the same, and leaves a black-and-white-only card at zero until you add it. Add another art when you want a second file of the same card.{hasLessText ? " Less Text Variants have their own section: All cards and Random leave them out, so add the ones you want yourself." : ""}</p>
 
       <Dialog open={Boolean(artFace)} onOpenChange={(open) => !open && closeEditor()}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
@@ -683,6 +706,11 @@ export function BuilderView({
                   >
                     <CardThumb id={art.thumbId} alt={art.label} tag={art.noFoilMap ? NO_FOIL_MAP : undefined} />
                     <span className="mt-2 block text-xs leading-snug">{art.label}</span>
+                    {artSourceLabel(art) && !inDeck ? (
+                      <Badge variant="outline" className="mt-1" data-art-source="">
+                        {artSourceLabel(art)}
+                      </Badge>
+                    ) : null}
                     {inDeck && (
                       <Badge variant="secondary" className="mt-1">
                         In deck

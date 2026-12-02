@@ -44,16 +44,11 @@
               },
               "alternates": [
                 {
-                  "id": "11O_5tk-2QjdN7DhnNTQqU9R9BUmOY04C",
-                  "name": "Aligned Heart (What It Sounds Like).jpg",
-                  "thumbId": "11O_5tk-2QjdN7DhnNTQqU9R9BUmOY04C",
-                  "label": "Aligned Heart (What It Sounds Like)"
-                },
-                {
                   "id": "1CMOoLKkf02tneWK-ynrOV0wx934TE6LV",
                   "name": "Aligned Heart (What It Sounds Like).jpg",
                   "thumbId": "1CMOoLKkf02tneWK-ynrOV0wx934TE6LV",
-                  "label": "Aligned Heart (What It Sounds Like)"
+                  "label": "Aligned Heart (What It Sounds Like)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -76,22 +71,18 @@
               },
               "alternates": [
                 {
-                  "id": "1pFh0HCjOG1qTKVEXNzijPR5cpo9cMm8y",
-                  "name": "Alisaie Leveilleur (Zoey).jpg",
-                  "thumbId": "1pFh0HCjOG1qTKVEXNzijPR5cpo9cMm8y",
-                  "label": "Alisaie Leveilleur (Zoey)"
-                },
-                {
                   "id": "1ED_5a3KZ8gZL-NcvX900CCI4JHykFt-h",
                   "name": "Alisaie Leveilleur (Zoey) 2.jpg",
                   "thumbId": "1ED_5a3KZ8gZL-NcvX900CCI4JHykFt-h",
-                  "label": "Alisaie Leveilleur (Zoey) 2"
+                  "label": "Alisaie Leveilleur (Zoey) 2",
+                  "source": "alternate"
                 },
                 {
                   "id": "18GOCGVc9z5F0Ic0P1MXx2dBiUZzQH2OW",
                   "name": "Alisaie Leveilleur (Zoey) 3.jpg",
                   "thumbId": "18GOCGVc9z5F0Ic0P1MXx2dBiUZzQH2OW",
-                  "label": "Alisaie Leveilleur (Zoey) 3"
+                  "label": "Alisaie Leveilleur (Zoey) 3",
+                  "source": "alternate"
                 }
               ]
             }
@@ -114,22 +105,18 @@
               },
               "alternates": [
                 {
-                  "id": "1WWPmVfaSgIbRmQba2ddJuPwhkTaPTe1Y",
-                  "name": "Alphinaud Leveilleur (Mira).jpg",
-                  "thumbId": "1WWPmVfaSgIbRmQba2ddJuPwhkTaPTe1Y",
-                  "label": "Alphinaud Leveilleur (Mira)"
-                },
-                {
                   "id": "18xqlwl8uZqZZZqFP0qYn2faFTyP0RN6n",
                   "name": "Alphinaud Leveilleur (Mira) 2.jpg",
                   "thumbId": "18xqlwl8uZqZZZqFP0qYn2faFTyP0RN6n",
-                  "label": "Alphinaud Leveilleur (Mira) 2"
+                  "label": "Alphinaud Leveilleur (Mira) 2",
+                  "source": "alternate"
                 },
                 {
                   "id": "1u0x3_hYiSuFvsR63Mjr0x6sDNvuH0Ubx",
                   "name": "Alphinaud Leveilleur (Mira) 3.jpg",
                   "thumbId": "1u0x3_hYiSuFvsR63Mjr0x6sDNvuH0Ubx",
-                  "label": "Alphinaud Leveilleur (Mira) 3"
+                  "label": "Alphinaud Leveilleur (Mira) 3",
+                  "source": "alternate"
                 }
               ]
             }
@@ -152,16 +139,11 @@
               },
               "alternates": [
                 {
-                  "id": "11OEqNvoIDg4NgngtcLmRbbgVu5oZaIMe",
-                  "name": "Amphibian Downpour (Your Idol).jpg",
-                  "thumbId": "11OEqNvoIDg4NgngtcLmRbbgVu5oZaIMe",
-                  "label": "Amphibian Downpour (Your Idol)"
-                },
-                {
                   "id": "1BVz2_wnlhg3FJHwQvvb9My8TTZl4WtaA",
                   "name": "Amphibian Downpour (Your Idol).jpg",
                   "thumbId": "1BVz2_wnlhg3FJHwQvvb9My8TTZl4WtaA",
-                  "label": "Amphibian Downpour (Your Idol)"
+                  "label": "Amphibian Downpour (Your Idol)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -488,16 +470,11 @@
               },
               "alternates": [
                 {
-                  "id": "1A8xeaM-NL-N1VHrfEpS5YZY20PG3TdRo",
-                  "name": "Feather of Flight (How It's Done).jpg",
-                  "thumbId": "1A8xeaM-NL-N1VHrfEpS5YZY20PG3TdRo",
-                  "label": "Feather of Flight (How It's Done)"
-                },
-                {
                   "id": "1nzxf8rAfYCR70ImN0qqxVmM95OQ4DtrJ",
                   "name": "Feather of Flight (How It's Done).jpg",
                   "thumbId": "1nzxf8rAfYCR70ImN0qqxVmM95OQ4DtrJ",
-                  "label": "Feather of Flight (How It's Done)"
+                  "label": "Feather of Flight (How It's Done)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -558,16 +535,11 @@
               },
               "alternates": [
                 {
-                  "id": "1LytjYZnCtnThJHzISfe4efsW_-X_rmR7",
-                  "name": "Focus the Mind (Free).jpg",
-                  "thumbId": "1LytjYZnCtnThJHzISfe4efsW_-X_rmR7",
-                  "label": "Focus the Mind (Free)"
-                },
-                {
                   "id": "1WDtLCoKhQfspgZGTJK9YnsZZ2OaK5Zjk",
                   "name": "Focus the Mind (Free).jpg",
                   "thumbId": "1WDtLCoKhQfspgZGTJK9YnsZZ2OaK5Zjk",
-                  "label": "Focus the Mind (Free)"
+                  "label": "Focus the Mind (Free)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -650,13 +622,15 @@
                   "id": "100n6r1SHCE76KVB9WvIaZ7SLBmdcu0cg",
                   "name": "Hermes, Overseer of Elpis (Jinu) 2.jpg",
                   "thumbId": "100n6r1SHCE76KVB9WvIaZ7SLBmdcu0cg",
-                  "label": "Hermes, Overseer of Elpis (Jinu) 2"
+                  "label": "Hermes, Overseer of Elpis (Jinu) 2",
+                  "source": "alternate"
                 },
                 {
                   "id": "1Ctaa5ROSAhVTqbqJ7KlS2-SCa0S1rWrr",
                   "name": "Hermes, Overseer of Elpis (Jinu) 3.jpg",
                   "thumbId": "1Ctaa5ROSAhVTqbqJ7KlS2-SCa0S1rWrr",
-                  "label": "Hermes, Overseer of Elpis (Jinu) 3"
+                  "label": "Hermes, Overseer of Elpis (Jinu) 3",
+                  "source": "alternate"
                 }
               ]
             }
@@ -682,7 +656,8 @@
                   "id": "1UGHqaP9fjMxthzF_vaBtM1N3Tt14LAhk",
                   "name": "Hraesvelgr of the First Brood (Abby) 2.jpg",
                   "thumbId": "1UGHqaP9fjMxthzF_vaBtM1N3Tt14LAhk",
-                  "label": "Hraesvelgr of the First Brood (Abby) 2"
+                  "label": "Hraesvelgr of the First Brood (Abby) 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -838,22 +813,18 @@
               },
               "alternates": [
                 {
-                  "id": "1QpJAuBcoHGz5nquCHHbl7ubrNtOz23jf",
-                  "name": "Lyse Hext (Rumi).jpg",
-                  "thumbId": "1QpJAuBcoHGz5nquCHHbl7ubrNtOz23jf",
-                  "label": "Lyse Hext (Rumi)"
-                },
-                {
                   "id": "10ZwPh9UHFFZbs03l66cErFkHKA5GWXjw",
                   "name": "Lyse Hext (Rumi) 2.jpg",
                   "thumbId": "10ZwPh9UHFFZbs03l66cErFkHKA5GWXjw",
-                  "label": "Lyse Hext (Rumi) 2"
+                  "label": "Lyse Hext (Rumi) 2",
+                  "source": "alternate"
                 },
                 {
                   "id": "1MzyI_oQswAubOHIfWnLSfGrgXkxYp_-i",
                   "name": "Lyse Hext (Rumi) 3.jpg",
                   "thumbId": "1MzyI_oQswAubOHIfWnLSfGrgXkxYp_-i",
-                  "label": "Lyse Hext (Rumi) 3"
+                  "label": "Lyse Hext (Rumi) 3",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1066,16 +1037,11 @@
               },
               "alternates": [
                 {
-                  "id": "1tcXu1Msb8w0LnWiozFC3EPbaI2XQy_Jw",
-                  "name": "Nerd Rage (Takedown).jpg",
-                  "thumbId": "1tcXu1Msb8w0LnWiozFC3EPbaI2XQy_Jw",
-                  "label": "Nerd Rage (Takedown)"
-                },
-                {
                   "id": "1ydGbETaa9eZuUr72cAKMPbKuGUk8GZSp",
                   "name": "Nerd Rage (Takedown).jpg",
                   "thumbId": "1ydGbETaa9eZuUr72cAKMPbKuGUk8GZSp",
-                  "label": "Nerd Rage (Takedown)"
+                  "label": "Nerd Rage (Takedown)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1291,7 +1257,8 @@
                   "id": "1Fkj8lGlVJQO0zAl2XFEfrPF_JejmknO_",
                   "name": "Scroll of the Masters (Tradition of the Hunters) 2.jpg",
                   "thumbId": "1Fkj8lGlVJQO0zAl2XFEfrPF_JejmknO_",
-                  "label": "Scroll of the Masters (Tradition of the Hunters) 2"
+                  "label": "Scroll of the Masters (Tradition of the Hunters) 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1447,16 +1414,11 @@
               },
               "alternates": [
                 {
-                  "id": "1qvAzCggNWZVPaPpjZ2cMMCOzDvOANEcg",
-                  "name": "Smothering Tithe (Golden).jpg",
-                  "thumbId": "1qvAzCggNWZVPaPpjZ2cMMCOzDvOANEcg",
-                  "label": "Smothering Tithe (Golden)"
-                },
-                {
                   "id": "1ylUh-1wonZxUIOED_fu-b_MTEVWw1WT_",
                   "name": "Smothering Tithe (Golden).jpg",
                   "thumbId": "1ylUh-1wonZxUIOED_fu-b_MTEVWw1WT_",
-                  "label": "Smothering Tithe (Golden)"
+                  "label": "Smothering Tithe (Golden)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1501,7 +1463,8 @@
                   "id": "1-UotJa8ZYrCCnDDmtdSyxZdG88MBHKou",
                   "name": "Sol Ring 2.jpg",
                   "thumbId": "1-UotJa8ZYrCCnDDmtdSyxZdG88MBHKou",
-                  "label": "Sol Ring 2"
+                  "label": "Sol Ring 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1733,16 +1696,11 @@
               },
               "alternates": [
                 {
-                  "id": "1AVEiDc5TkKzrmecfLDFyTO1cT2LioMki",
-                  "name": "Turnabout (Soda Pop).jpg",
-                  "thumbId": "1AVEiDc5TkKzrmecfLDFyTO1cT2LioMki",
-                  "label": "Turnabout (Soda Pop)"
-                },
-                {
                   "id": "1lETXnyclaSKpPVlzJApoGBs0SA3SDqb9",
                   "name": "Turnabout (Soda Pop).jpg",
                   "thumbId": "1lETXnyclaSKpPVlzJApoGBs0SA3SDqb9",
-                  "label": "Turnabout (Soda Pop)"
+                  "label": "Turnabout (Soda Pop)",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1837,7 +1795,8 @@
                 "id": "1oUfRKo2Ru3BtJq0NJ6pc2KHfm3-ycse6",
                 "name": "Basic Forest.jpg",
                 "thumbId": "1oUfRKo2Ru3BtJq0NJ6pc2KHfm3-ycse6",
-                "label": "Basic Forest"
+                "label": "Basic Forest",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1856,7 +1815,8 @@
                 "id": "1PQE2MdU9a-uhNtk_1rX80p6geGRR4t3j",
                 "name": "Basic Mountain.jpg",
                 "thumbId": "1PQE2MdU9a-uhNtk_1rX80p6geGRR4t3j",
-                "label": "Basic Mountain"
+                "label": "Basic Mountain",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1875,7 +1835,8 @@
                 "id": "1JOl-rQwfvctF4FHoAxXLPjcq8blFVgpf",
                 "name": "Basic Swamp.jpg",
                 "thumbId": "1JOl-rQwfvctF4FHoAxXLPjcq8blFVgpf",
-                "label": "Basic Swamp"
+                "label": "Basic Swamp",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1894,7 +1855,8 @@
                 "id": "1lv0Z8ArhW_cDzcucYli7chkYbB3FY0CJ",
                 "name": "Dawn's Truce.jpg",
                 "thumbId": "1lv0Z8ArhW_cDzcucYli7chkYbB3FY0CJ",
-                "label": "Dawn's Truce"
+                "label": "Dawn's Truce",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1913,7 +1875,8 @@
                 "id": "1nK2PYIyRwb7ix2dPBkAZaq7e3_LocKe4",
                 "name": "Demonic Counsel.jpg",
                 "thumbId": "1nK2PYIyRwb7ix2dPBkAZaq7e3_LocKe4",
-                "label": "Demonic Counsel"
+                "label": "Demonic Counsel",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1932,7 +1895,8 @@
                 "id": "1bVr0wY0njk6MdQYmZ_KCt9Us7tvODNdb",
                 "name": "Freed from the Real.jpg",
                 "thumbId": "1bVr0wY0njk6MdQYmZ_KCt9Us7tvODNdb",
-                "label": "Freed from the Real"
+                "label": "Freed from the Real",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1951,7 +1915,8 @@
                 "id": "1879tGahsrJReKcggGmCaifKe4uJHRGE-",
                 "name": "Swan Song.jpg",
                 "thumbId": "1879tGahsrJReKcggGmCaifKe4uJHRGE-",
-                "label": "Swan Song"
+                "label": "Swan Song",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1970,7 +1935,8 @@
                 "id": "1A0DXkz0xltIGuVNM6zAnSR-HKtq77wl-",
                 "name": "Tempt with Immortality.jpg",
                 "thumbId": "1A0DXkz0xltIGuVNM6zAnSR-HKtq77wl-",
-                "label": "Tempt with Immortality"
+                "label": "Tempt with Immortality",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -1989,7 +1955,8 @@
                 "id": "1ORGixl4Hzw3ydVRkaEqP8ErJdNDxiZaM",
                 "name": "Unbreakable Formation.jpg",
                 "thumbId": "1ORGixl4Hzw3ydVRkaEqP8ErJdNDxiZaM",
-                "label": "Unbreakable Formation"
+                "label": "Unbreakable Formation",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2008,7 +1975,8 @@
                 "id": "1h5x379GcY6B4WSmRMoi1dxZ0WiEgp4Ff",
                 "name": "Underworld Breach.jpg",
                 "thumbId": "1h5x379GcY6B4WSmRMoi1dxZ0WiEgp4Ff",
-                "label": "Underworld Breach"
+                "label": "Underworld Breach",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2027,7 +1995,8 @@
                 "id": "1ejmShB05ksbeA0LqPVN7vaNNsRfRMjo0",
                 "name": "1_1_Sea Gate Restoration (In a Trance).jpg",
                 "thumbId": "1ejmShB05ksbeA0LqPVN7vaNNsRfRMjo0",
-                "label": "Sea Gate Restoration (In a Trance)"
+                "label": "Sea Gate Restoration (In a Trance)",
+                "source": "alternate"
               },
               "alternates": []
             },
@@ -2038,7 +2007,8 @@
                 "id": "1qZv6Q4ZqKbDNjNPR4339gyBLlpYWVP1t",
                 "name": "1_2_Sea Gate, Reborn (Serene Rooftops).jpg",
                 "thumbId": "1qZv6Q4ZqKbDNjNPR4339gyBLlpYWVP1t",
-                "label": "Sea Gate, Reborn (Serene Rooftops)"
+                "label": "Sea Gate, Reborn (Serene Rooftops)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2057,7 +2027,8 @@
                 "id": "1t6oJvcCych6Rwtg3G8opIH0uRpgd952q",
                 "name": "Approach of the Second Sun (Selfie).jpg",
                 "thumbId": "1t6oJvcCych6Rwtg3G8opIH0uRpgd952q",
-                "label": "Approach of the Second Sun (Selfie)"
+                "label": "Approach of the Second Sun (Selfie)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2076,7 +2047,8 @@
                 "id": "1ysRgYW3KbPcObMiOyQLs3xOl-sam5XIv",
                 "name": "Empyrial Armor (Confidence Aura).jpg",
                 "thumbId": "1ysRgYW3KbPcObMiOyQLs3xOl-sam5XIv",
-                "label": "Empyrial Armor (Confidence Aura)"
+                "label": "Empyrial Armor (Confidence Aura)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2095,7 +2067,8 @@
                 "id": "1efcLIz_ibGXXxh__uew79zi09eyrcmgr",
                 "name": "Expropriate (Sussie's Swindle).jpg",
                 "thumbId": "1efcLIz_ibGXXxh__uew79zi09eyrcmgr",
-                "label": "Expropriate (Sussie's Swindle)"
+                "label": "Expropriate (Sussie's Swindle)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2114,7 +2087,8 @@
                 "id": "1ae49IvZnqfBPRaX8xIE6uVE0awwYV1Pb",
                 "name": "Extra - Blue Sun's Zenith.jpg",
                 "thumbId": "1ae49IvZnqfBPRaX8xIE6uVE0awwYV1Pb",
-                "label": "Extra - Blue Sun's Zenith"
+                "label": "Extra - Blue Sun's Zenith",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2133,7 +2107,8 @@
                 "id": "10l7rAK7yDz9daj8uRJDT6ZuDiFj2jNKs",
                 "name": "Extra - Crawlspace.jpg",
                 "thumbId": "10l7rAK7yDz9daj8uRJDT6ZuDiFj2jNKs",
-                "label": "Extra - Crawlspace"
+                "label": "Extra - Crawlspace",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2152,7 +2127,8 @@
                 "id": "1ihM5KnsCLnWweOhhg-wDv_Dzylz-Dv-W",
                 "name": "Extra - Deserted Beach.jpg",
                 "thumbId": "1ihM5KnsCLnWweOhhg-wDv_Dzylz-Dv-W",
-                "label": "Extra - Deserted Beach"
+                "label": "Extra - Deserted Beach",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2171,7 +2147,8 @@
                 "id": "1DANw7nLfZSKiKRPNpio6W0lAe6JSwWsy",
                 "name": "Extra - Dissipation Field.jpg",
                 "thumbId": "1DANw7nLfZSKiKRPNpio6W0lAe6JSwWsy",
-                "label": "Extra - Dissipation Field"
+                "label": "Extra - Dissipation Field",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2190,7 +2167,8 @@
                 "id": "1F0ohFjUvS3Cw9_tTuO0jamxT39jTXgli",
                 "name": "Extra - Divine Reckoning.jpg",
                 "thumbId": "1F0ohFjUvS3Cw9_tTuO0jamxT39jTXgli",
-                "label": "Extra - Divine Reckoning"
+                "label": "Extra - Divine Reckoning",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2209,7 +2187,8 @@
                 "id": "1RTnL-pPgA4_kndqaugAjLjUlUX22Qe79",
                 "name": "Extra - Ghostly Prison.jpg",
                 "thumbId": "1RTnL-pPgA4_kndqaugAjLjUlUX22Qe79",
-                "label": "Extra - Ghostly Prison"
+                "label": "Extra - Ghostly Prison",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2228,7 +2207,8 @@
                 "id": "1tTzZqOcjmHk_fvZerf235npJOeXtYgar",
                 "name": "Extra - Hall of Heliod's Generosity.jpg",
                 "thumbId": "1tTzZqOcjmHk_fvZerf235npJOeXtYgar",
-                "label": "Extra - Hall of Heliod's Generosity"
+                "label": "Extra - Hall of Heliod's Generosity",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2247,7 +2227,8 @@
                 "id": "1j4Rg2J6wHZBZq5h4nXXE0dlafs4OukLc",
                 "name": "Extra - Lightmine Field.jpg",
                 "thumbId": "1j4Rg2J6wHZBZq5h4nXXE0dlafs4OukLc",
-                "label": "Extra - Lightmine Field"
+                "label": "Extra - Lightmine Field",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2266,7 +2247,8 @@
                 "id": "1754C80X0j9b3kd8KBGO_HNix0i9dusx1",
                 "name": "Extra - Nimbus Maze.psd.jpg",
                 "thumbId": "1754C80X0j9b3kd8KBGO_HNix0i9dusx1",
-                "label": "Extra - Nimbus Maze.psd"
+                "label": "Extra - Nimbus Maze.psd",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2285,7 +2267,8 @@
                 "id": "1DzKMIzHZbr1CcLkxeQnXMd6k_A1SLM8p",
                 "name": "Extra - Promise of Loyalty.jpg",
                 "thumbId": "1DzKMIzHZbr1CcLkxeQnXMd6k_A1SLM8p",
-                "label": "Extra - Promise of Loyalty"
+                "label": "Extra - Promise of Loyalty",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2304,7 +2287,8 @@
                 "id": "1HFZBOyAy1AmwMZQX59_-4RCummsxG8By",
                 "name": "Extra - Propaganda.jpg",
                 "thumbId": "1HFZBOyAy1AmwMZQX59_-4RCummsxG8By",
-                "label": "Extra - Propaganda"
+                "label": "Extra - Propaganda",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2323,7 +2307,8 @@
                 "id": "1p4BBxuzjtxpMTc6Y0wNk34hZvv5wz5SZ",
                 "name": "Extra - Silent Arbiter.jpg",
                 "thumbId": "1p4BBxuzjtxpMTc6Y0wNk34hZvv5wz5SZ",
-                "label": "Extra - Silent Arbiter"
+                "label": "Extra - Silent Arbiter",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2342,7 +2327,8 @@
                 "id": "1rkJia6lXxzjouJ0VRG7cEZ82FPAyMkZn",
                 "name": "Extra - Single Combat.jpg",
                 "thumbId": "1rkJia6lXxzjouJ0VRG7cEZ82FPAyMkZn",
-                "label": "Extra - Single Combat"
+                "label": "Extra - Single Combat",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2361,7 +2347,8 @@
                 "id": "1iypPWUej-G9D_LXNHozIrSbjcKDzxewp",
                 "name": "Extra - Sphere of Safety.jpg",
                 "thumbId": "1iypPWUej-G9D_LXNHozIrSbjcKDzxewp",
-                "label": "Extra - Sphere of Safety"
+                "label": "Extra - Sphere of Safety",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2380,7 +2367,8 @@
                 "id": "1inoQJvsuOBzsTqV9Dl7Q2MFRa2Bfrj11",
                 "name": "Extra - The One Ring.jpg",
                 "thumbId": "1inoQJvsuOBzsTqV9Dl7Q2MFRa2Bfrj11",
-                "label": "Extra - The One Ring"
+                "label": "Extra - The One Ring",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2399,7 +2387,8 @@
                 "id": "1iN1XSxCU5728zd_0acC4LcBa0uGdKnNt",
                 "name": "Extra - Thought Vessel.jpg",
                 "thumbId": "1iN1XSxCU5728zd_0acC4LcBa0uGdKnNt",
-                "label": "Extra - Thought Vessel"
+                "label": "Extra - Thought Vessel",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2418,7 +2407,8 @@
                 "id": "1juAfR1VybKkz7jvV74KgU4TxIbNVoUQ2",
                 "name": "Extra - Tragic Arrogance.jpg",
                 "thumbId": "1juAfR1VybKkz7jvV74KgU4TxIbNVoUQ2",
-                "label": "Extra - Tragic Arrogance"
+                "label": "Extra - Tragic Arrogance",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2437,7 +2427,8 @@
                 "id": "1PmKz5GRPGgXw4oUm199eZoXNqwBn63rI",
                 "name": "Extra - Tundra 2.jpg",
                 "thumbId": "1PmKz5GRPGgXw4oUm199eZoXNqwBn63rI",
-                "label": "Extra - Tundra 2"
+                "label": "Extra - Tundra 2",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2456,7 +2447,8 @@
                 "id": "11m6jJDCzO_VM91UQZEz__8K13D0z3zim",
                 "name": "Extra - Tundra.jpg",
                 "thumbId": "11m6jJDCzO_VM91UQZEz__8K13D0z3zim",
-                "label": "Extra - Tundra"
+                "label": "Extra - Tundra",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2475,7 +2467,8 @@
                 "id": "1VB48OsAg0VMPXIMv6_1fTzocWJofE-DZ",
                 "name": "Extra - Windborn Muse.jpg",
                 "thumbId": "1VB48OsAg0VMPXIMv6_1fTzocWJofE-DZ",
-                "label": "Extra - Windborn Muse"
+                "label": "Extra - Windborn Muse",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2494,7 +2487,8 @@
                 "id": "1Bq8fVrqwpfbhr48-UXt9T61iGZKBfqcu",
                 "name": "Fabricate (Jinu's Last Deal).jpg",
                 "thumbId": "1Bq8fVrqwpfbhr48-UXt9T61iGZKBfqcu",
-                "label": "Fabricate (Jinu's Last Deal)"
+                "label": "Fabricate (Jinu's Last Deal)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2513,7 +2507,8 @@
                 "id": "1OF1mgpFuDN62rwoKSyeN57CI3Bv1gcxJ",
                 "name": "Fierce Guardianship (Backstage Plan).jpg",
                 "thumbId": "1OF1mgpFuDN62rwoKSyeN57CI3Bv1gcxJ",
-                "label": "Fierce Guardianship (Backstage Plan)"
+                "label": "Fierce Guardianship (Backstage Plan)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2532,7 +2527,8 @@
                 "id": "1yMsC-16Gxgypp_P29X4-k91ZIRTx-_eI",
                 "name": "Future Sight (Free).jpg",
                 "thumbId": "1yMsC-16Gxgypp_P29X4-k91ZIRTx-_eI",
-                "label": "Future Sight (Free)"
+                "label": "Future Sight (Free)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2551,7 +2547,8 @@
                 "id": "1fPZcw6ZhYpA-wchkLnQyDmOvjehLMUu7",
                 "name": "Hand of Vecna (Mira's Curved Moon Sword).jpg",
                 "thumbId": "1fPZcw6ZhYpA-wchkLnQyDmOvjehLMUu7",
-                "label": "Hand of Vecna (Mira's Curved Moon Sword)"
+                "label": "Hand of Vecna (Mira's Curved Moon Sword)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2570,7 +2567,8 @@
                 "id": "1GJ7PICJdtXTYoybOoYbMIcmU-gJhYKRv",
                 "name": "Magus of the Future (Derpy, Supernatural Tiger).jpg",
                 "thumbId": "1GJ7PICJdtXTYoybOoYbMIcmU-gJhYKRv",
-                "label": "Magus of the Future (Derpy, Supernatural Tiger)"
+                "label": "Magus of the Future (Derpy, Supernatural Tiger)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2589,7 +2587,8 @@
                 "id": "1ShHUeWJqSl4X57CMEc33gntZO4GkCXpw",
                 "name": "Manifold Key (Zoey's Spirit Blades).jpg",
                 "thumbId": "1ShHUeWJqSl4X57CMEc33gntZO4GkCXpw",
-                "label": "Manifold Key (Zoey's Spirit Blades)"
+                "label": "Manifold Key (Zoey's Spirit Blades)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2608,7 +2607,8 @@
                 "id": "1038urxr93MYfOkxQ8UDC3YUgbCsTIpib",
                 "name": "Meticulous Archive (Huntrix Tower Living Room).jpg",
                 "thumbId": "1038urxr93MYfOkxQ8UDC3YUgbCsTIpib",
-                "label": "Meticulous Archive (Huntrix Tower Living Room)"
+                "label": "Meticulous Archive (Huntrix Tower Living Room)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2627,7 +2627,8 @@
                 "id": "1_L96rQCWYxhbl-3YZf1-Dr1wEfh1NjIp",
                 "name": "Mithril Coat (Tradition of the Hunters).jpg",
                 "thumbId": "1_L96rQCWYxhbl-3YZf1-Dr1wEfh1NjIp",
-                "label": "Mithril Coat (Tradition of the Hunters)"
+                "label": "Mithril Coat (Tradition of the Hunters)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2646,7 +2647,8 @@
                 "id": "1NIbHB7oK2w9wFaN4Q1r1vmYfe2mjfWvp",
                 "name": "Mystic Gate (Gyeongbokgung Palace).jpg",
                 "thumbId": "1NIbHB7oK2w9wFaN4Q1r1vmYfe2mjfWvp",
-                "label": "Mystic Gate (Gyeongbokgung Palace)"
+                "label": "Mystic Gate (Gyeongbokgung Palace)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2665,7 +2667,8 @@
                 "id": "126cotCmyXql4JsyrG8xj-K-jw4kxrLwV",
                 "name": "Nexus of Fate (Jinu's Song).jpg",
                 "thumbId": "126cotCmyXql4JsyrG8xj-K-jw4kxrLwV",
-                "label": "Nexus of Fate (Jinu's Song)"
+                "label": "Nexus of Fate (Jinu's Song)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2684,7 +2687,8 @@
                 "id": "1UY5pB1t7j-Av_Z1r39G3B0M0mIM3RKN6",
                 "name": "Prosperity.jpg",
                 "thumbId": "1UY5pB1t7j-Av_Z1r39G3B0M0mIM3RKN6",
-                "label": "Prosperity"
+                "label": "Prosperity",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2703,7 +2707,8 @@
                 "id": "18Ev7QpF35SRUqbH749jAhUfrSshOnZOi",
                 "name": "Rhystic Study (Your Idol).jpg",
                 "thumbId": "18Ev7QpF35SRUqbH749jAhUfrSshOnZOi",
-                "label": "Rhystic Study (Your Idol)"
+                "label": "Rhystic Study (Your Idol)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2722,7 +2727,8 @@
                 "id": "1JxxbXLKEdNn9oimv9wLaiFN35orfIHMn",
                 "name": "Sensei's Divining Top (Derpy's Invitation Card).jpg",
                 "thumbId": "1JxxbXLKEdNn9oimv9wLaiFN35orfIHMn",
-                "label": "Sensei's Divining Top (Derpy's Invitation Card)"
+                "label": "Sensei's Divining Top (Derpy's Invitation Card)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2741,7 +2747,8 @@
                 "id": "16Y7_0qiybR0YipjPHXuM9jdEr8YFyf8e",
                 "name": "Silver Shroud Costume (Rumi's Four Tiger Sword).jpg",
                 "thumbId": "16Y7_0qiybR0YipjPHXuM9jdEr8YFyf8e",
-                "label": "Silver Shroud Costume (Rumi's Four Tiger Sword)"
+                "label": "Silver Shroud Costume (Rumi's Four Tiger Sword)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2760,7 +2767,8 @@
                 "id": "1ixd25fRX4kf_mVrKE4o2Sm_AEgYHNEIA",
                 "name": "Stock Up (Demon Trick).jpg",
                 "thumbId": "1ixd25fRX4kf_mVrKE4o2Sm_AEgYHNEIA",
-                "label": "Stock Up (Demon Trick)"
+                "label": "Stock Up (Demon Trick)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2779,7 +2787,8 @@
                 "id": "1DWCu_g2D23BQSpISdL3hkWUW6i8v_YmM",
                 "name": "Super State (What It Sounds Like).jpg",
                 "thumbId": "1DWCu_g2D23BQSpISdL3hkWUW6i8v_YmM",
-                "label": "Super State (What It Sounds Like)"
+                "label": "Super State (What It Sounds Like)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2798,7 +2807,8 @@
                 "id": "1TXoQB-FE_wERxBQ1iZSmDaiBJCWe6pzH",
                 "name": "Teferi's Protection (Sussie's Protection).jpg",
                 "thumbId": "1TXoQB-FE_wERxBQ1iZSmDaiBJCWe6pzH",
-                "label": "Teferi's Protection (Sussie's Protection)"
+                "label": "Teferi's Protection (Sussie's Protection)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2817,7 +2827,8 @@
                 "id": "1lxOQkzCGXq5Z5aWnawpf6GwjRnCSJJqk",
                 "name": "The Reality Chip (The Soul-Merged Sword).jpg",
                 "thumbId": "1lxOQkzCGXq5Z5aWnawpf6GwjRnCSJJqk",
-                "label": "The Reality Chip (The Soul-Merged Sword)"
+                "label": "The Reality Chip (The Soul-Merged Sword)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2836,7 +2847,8 @@
                 "id": "17og-nB-HyQxtHviDefj3EBQVw6ISjDfX",
                 "name": "Tundra (Seoul Alleyways).jpg",
                 "thumbId": "17og-nB-HyQxtHviDefj3EBQVw6ISjDfX",
-                "label": "Tundra (Seoul Alleyways)"
+                "label": "Tundra (Seoul Alleyways)",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2855,7 +2867,8 @@
                 "id": "16pAkAgw_ZSShzZZnZlq54TXDVjCsMkmi",
                 "name": "Voice of Victory (Jinu, Saja Boys Leader).jpg",
                 "thumbId": "16pAkAgw_ZSShzZZnZlq54TXDVjCsMkmi",
-                "label": "Voice of Victory (Jinu, Saja Boys Leader)"
+                "label": "Voice of Victory (Jinu, Saja Boys Leader)",
+                "source": "alternate"
               },
               "alternates": []
             }

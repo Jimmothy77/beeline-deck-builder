@@ -1,0 +1,95 @@
+{
+ "_note": "Standard files with the same md5 as another file of the same card, left out of the catalogue so the art picker never shows the same picture twice. keep = the Full Deck file. Generated from a read-only listing of the public Standard folders. No paid ids. SxF's two Color/Black and White pairs that are byte-identical (Blasphemous Act, Chain Reaction) are deliberately not here: those are the tone option files, and dropping one would break Black and White decks.",
+ "groups": [
+  {
+   "deck": "kpdh",
+   "card": "main-aligned-heart-what-it-sounds-like",
+   "keep": "1AqbbgVNTl5RaxUzOE6SzlnkAfSU4abr_",
+   "drop": [
+    "11O_5tk-2QjdN7DhnNTQqU9R9BUmOY04C"
+   ],
+   "md5": "91f68588f34b36a978f2abf64554aa2a"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-alisaie-leveilleur-zoey",
+   "keep": "1nn2020ZbW9TQxBqecL7p1kSbpKvsaiTh",
+   "drop": [
+    "1pFh0HCjOG1qTKVEXNzijPR5cpo9cMm8y"
+   ],
+   "md5": "d55beb193a0b494c8fcce4e927f08cf6"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-alphinaud-leveilleur-mira",
+   "keep": "1RZlgdgFGhafWm_TTSnmvoYZYhzXIy6ai",
+   "drop": [
+    "1WWPmVfaSgIbRmQba2ddJuPwhkTaPTe1Y"
+   ],
+   "md5": "63c39a5c787844499479f3f163b0126f"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-amphibian-downpour-your-idol",
+   "keep": "147QOJ6J-snhf3chuXlmmuEjvZwzDeVAo",
+   "drop": [
+    "11OEqNvoIDg4NgngtcLmRbbgVu5oZaIMe"
+   ],
+   "md5": "f21fdff2481f611c1e0d27871b9ccd6a"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-feather-of-flight-how-it-done",
+   "keep": "1M335EkusAof7JCtaCtM1NZMoG5ADds-q",
+   "drop": [
+    "1A8xeaM-NL-N1VHrfEpS5YZY20PG3TdRo"
+   ],
+   "md5": "7a98ffcb0d461cd4d19327a4571b0ed7"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-focus-mind-free",
+   "keep": "1PgU5q5uCwGP952zVNwjonWaEPSwUkdje",
+   "drop": [
+    "1LytjYZnCtnThJHzISfe4efsW_-X_rmR7"
+   ],
+   "md5": "3c6e7f58f20fc98a916206f1bab3a941"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-lyse-hext-rumi",
+   "keep": "1WVESQ85ZQ0xcFXFRgADe0Gstp1T7Acme",
+   "drop": [
+    "1QpJAuBcoHGz5nquCHHbl7ubrNtOz23jf"
+   ],
+   "md5": "abc995da888d3a43de69e43f81923d76"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-nerd-rage-takedown",
+   "keep": "1d2HfVxThuR3225FOH6hzA0Hzjnc2bJT6",
+   "drop": [
+    "1tcXu1Msb8w0LnWiozFC3EPbaI2XQy_Jw"
+   ],
+   "md5": "3b53901deec50183a720fc0ec9143559"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-smothering-tithe-golden",
+   "keep": "1IJXnwz1hhkYH-W79-_qT8MdPVAOlgtEg",
+   "drop": [
+    "1qvAzCggNWZVPaPpjZ2cMMCOzDvOANEcg"
+   ],
+   "md5": "c1361dca217d5ac6f6b68f67e248d207"
+  },
+  {
+   "deck": "kpdh",
+   "card": "main-turnabout-soda-pop",
+   "keep": "1oJoktwXOGYgaXv5zpgJycE11HGM_GhGv",
+   "drop": [
+    "1AVEiDc5TkKzrmecfLDFyTO1cT2LioMki"
+   ],
+   "md5": "5ff5d3327464a4b2f8f3a43257bff92d"
+  }
+ ]
+}

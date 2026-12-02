@@ -15,6 +15,7 @@ import { isDecklistFile, orderDecklists, parseDecklist } from "@/lib/decklist";
 import { pairLooseFaces } from "@/lib/faces";
 import type {
   ArtFile,
+  ArtSource,
   ArtTone,
   Decklist,
   CardBack,
@@ -45,6 +46,8 @@ type CardDraft = {
   defaultQty: number;
   /** Unmatched black-and-white print. All cards and Random leave it at 0 until someone adds it. */
   bwOnly?: boolean;
+  /** A print from a Less Text folder: listed in the Less Text Variants section, never merged into a main card. */
+  lessText?: true;
 };
 
 const GENERIC_FOLDER =
@@ -309,6 +312,7 @@ function toDeckCard(draft: CardDraft): DeckCard {
     role: draft.role,
     defaultQty: draft.defaultQty,
     ...(draft.bwOnly ? { bwOnly: true } : {}),
+    ...(draft.lessText ? { lessText: true as const } : {}),
     faces: draft.faces.map((face) => ({
       id: face.id,
       name: face.name,
@@ -354,12 +358,30 @@ function matchFolder(folderName: string, cards: CardDraft[]): ReturnType<typeof 
   return bestCard(hits);
 }
 
+/**
+ * True when two file names are for the same card: the same name with or without the "(theme)", or a one- or
+ * two-letter typo in a long name. A face number such as 1_1_ says which face of a double-faced card a file is,
+ * never which card, so "1_1_The Ring (The Prophecy)" is not "1_1_Joshua, Phoenix's Dominant (Marvel Girl)".
+ */
+function sameCardName(a: ParsedName, b: ParsedName): boolean {
+  if (!a.cardNameKey || !b.cardNameKey) return false;
+  if (a.cardNameKey === b.cardNameKey || a.key === b.key || a.key === b.cardNameKey || a.cardNameKey === b.key) return true;
+  return a.cardNameKey.length >= 12 && b.cardNameKey.length >= 12 && damerau(a.cardNameKey, b.cardNameKey) <= 2;
+}
+
+/** How many different cards the files of one face number are for. 1 means they are all the same card. */
+function nameClusters(items: { parsed: ParsedName }[]): number {
+  const reps: ParsedName[] = [];
+  for (const item of items) if (!reps.some((rep) => sameCardName(rep, item.parsed))) reps.push(item.parsed);
+  return reps.length;
+}
+
 function matchFile(parsed: ParsedName, cards: CardDraft[]): { card: CardDraft; face: FaceDraft } | { ambiguous: true } | null {
   if (parsed.facePair && parsed.face) {
     const faced: { card: CardDraft; face: FaceDraft }[] = [];
     for (const card of cards) {
       for (const face of card.faces) {
-        if (face.parsed.facePair === parsed.facePair && face.parsed.face === parsed.face) faced.push({ card, face });
+        if (face.parsed.facePair === parsed.facePair && face.parsed.face === parsed.face && sameCardName(parsed, face.parsed)) faced.push({ card, face });
       }
     }
     const unique = [...new Set(faced.map((hit) => hit.card))];
@@ -404,7 +426,7 @@ function damerau(a: string, b: string): number {
 
 function fileBelongs(parsed: ParsedName, card: CardDraft): boolean {
   return card.faces.some((face) => {
-    if (parsed.facePair != null && parsed.facePair === face.parsed.facePair && parsed.face === face.parsed.face) return true;
+    if (parsed.facePair != null && parsed.facePair === face.parsed.facePair && parsed.face === face.parsed.face && sameCardName(parsed, face.parsed)) return true;
     if (!parsed.key || !face.parsed.key) return false;
     if (parsed.key === face.parsed.key || parsed.cardNameKey === face.parsed.key || parsed.key === face.parsed.cardNameKey) return true;
     if (parsed.key.startsWith(`${face.parsed.key} `) || face.parsed.key.startsWith(`${parsed.key} `)) return true;
@@ -465,7 +487,7 @@ function displayFolderName(folderName: string | null, base: string, onlyGroup: b
   return base;
 }
 
-function cardsFromFiles(items: Interpreted[], role: CardRole, folderName: string | null, used: Set<string>, thumbs?: Map<string, string>): CardDraft[] {
+function cardsFromFiles(items: Interpreted[], role: CardRole, folderName: string | null, used: Set<string>, thumbs?: Map<string, string>, idPrefix: string = role): CardDraft[] {
   const paired = new Map<string, Interpreted[]>();
   const plain: Interpreted[] = [];
   for (const item of items) {
@@ -479,11 +501,11 @@ function cardsFromFiles(items: Interpreted[], role: CardRole, folderName: string
   for (const [pair, list] of paired) {
     const front = list.filter((item) => item.parsed.face === 1);
     const back = list.filter((item) => item.parsed.face === 2);
-    if (front.length && back.length) {
+    if (front.length && back.length && nameClusters(front) === 1 && nameClusters(back) === 1) {
       const frontName = front[0]!.parsed.base;
       const backName = back[0]!.parsed.base;
       const name = `${frontName} // ${backName}`;
-      const id = uniqueId(`${role}-${pair}-${slug(frontName)}`, used);
+      const id = uniqueId(`${idPrefix}-${pair}-${slug(frontName)}`, used);
       drafts.push({
         id,
         name,
@@ -507,7 +529,7 @@ function cardsFromFiles(items: Interpreted[], role: CardRole, folderName: string
   for (const list of byKey.values()) {
     const base = list[0]!.parsed.base;
     const name = displayFolderName(folderName, base, onlyGroup);
-    const id = uniqueId(`${role}-${slug(name)}`, used);
+    const id = uniqueId(`${idPrefix}-${slug(name)}`, used);
     drafts.push({
       id,
       name,
@@ -644,7 +666,8 @@ function pairMainFiles(files: RawNode[], used: Set<string>, thumbs?: Map<string,
       const list = byPair.get(item.parsed.facePair) ?? [];
       const front = list.filter((entry) => entry.parsed.face === 1);
       const back = list.filter((entry) => entry.parsed.face === 2);
-      if (front.length && back.length) {
+      // Files that share a face number but are for different cards are not one double-faced card.
+      if (front.length && back.length && nameClusters(front) === 1 && nameClusters(back) === 1) {
         const frontName = front[0]!.parsed.base;
         const backName = back[0]!.parsed.base;
         const name = `${frontName} // ${backName}`;
@@ -711,12 +734,14 @@ function filesInsideStandardEdition(root: RawNode): { id: string; name: string }
 function finishEdition(kind: EditionKind, cards: CardDraft[], backs: CardBack[], notes: CatalogueNote[], sourceFiles: { id: string; name: string }[] = []): Edition {
   const order: CardRole[] = ["main", "token", "extra"];
   const sorted = [...cards].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
-  const paired = pairLooseFaces(sorted.map(toDeckCard));
+  // Less Text prints are their own section. They stay out of loose-face pairing, so a lone 3_1_ there is never joined to some other extra's 3_2_.
+  const paired = pairLooseFaces(sorted.filter((card) => !card.lessText).map(toDeckCard));
+  const lessText = sorted.filter((card) => card.lessText).map(toDeckCard);
   return {
     id: editionIdFor(kind),
     name: editionLabel(kind),
     printType: printTypeFor(kind),
-    cards: paired.cards,
+    cards: [...paired.cards, ...lessText],
     backs,
     notes: paired.notes.length ? [...notes, ...paired.notes] : notes,
     ...(sourceFiles.length ? { sourceFiles } : {}),
@@ -858,6 +883,48 @@ function addMainOrAlternate(files: RawNode[], cards: CardDraft[], used: Set<stri
   if (fresh.length) cards.push(...pairMainFiles(fresh, used));
 }
 
+/** "Less Text", "Less Text Version" and "Less Text Versions", in any case, with _ or - for spaces. */
+export function isLessTextFolderName(name: string): boolean {
+  return /^less text( versions?)?$/.test(spacedName(name));
+}
+
+/** The outermost Less Text folders under `root`. A Less Text folder inside another one (its Tokens) goes with it. */
+function lessTextFolders(root: RawNode): RawNode[] {
+  const found = findDescendantFolders(root, isLessTextFolderName, [], true);
+  return found.filter((folder) => !found.some((other) => other !== folder && isInside(folder, other)));
+}
+
+/** The print files of a folder, then of each folder inside it, one list per folder. */
+function imageGroups(node: RawNode): RawNode[][] {
+  return [imagesOf(node), ...foldersOf(node).flatMap((child) => (isUtilityFolder(child.name) ? [] : imageGroups(child)))];
+}
+
+function withoutFolders(node: RawNode, drop: ReadonlySet<RawNode>): RawNode {
+  return { ...node, children: (node.children ?? []).filter((child) => !drop.has(child)).map((child) => (child.folder ? withoutFolders(child, drop) : child)) };
+}
+
+/** Tag each file under the Extras folder: "alternate" when a folder on its way is an Alt / Alternate folder, else "extras". */
+function extraSources(extraRoot: RawNode): Map<string, ArtSource> {
+  const sources = new Map<string, ArtSource>();
+  for (const { node, path } of walkFiles(extraRoot, [])) {
+    const folders = path.slice(1, -1);
+    sources.set(node.id, folders.some((name) => /^alt(ernates?)?\b/i.test(name.trim())) ? "alternate" : "extras");
+  }
+  return sources;
+}
+
+function tagSources(cards: CardDraft[], sources: ReadonlyMap<string, ArtSource>) {
+  for (const card of cards) {
+    if (card.lessText) continue;
+    for (const face of card.faces) {
+      for (const art of [face.defaultArt, ...face.alternates]) {
+        const source = art ? sources.get(art.id) : undefined;
+        if (art && source) art.source = source;
+      }
+    }
+  }
+}
+
 export function groupStandardEdition(rootIn: RawNode, kind: EditionKind = "standard"): Edition {
   const notes: CatalogueNote[] = [];
   const used = new Set<string>();
@@ -919,14 +986,43 @@ export function groupStandardEdition(rootIn: RawNode, kind: EditionKind = "stand
   const extras = findDescendantFolders(root, (name) => normalizeKey(name) === "extras", [], true).filter((folder) => folder !== tokenFolder && !isInside(folder, tokenFolder) && !isInside(folder, backFolder));
   extras.sort((a, b) => countImages(b) - countImages(a));
   const extraRoot = extras[0];
+  let lessCards: CardDraft[] = [];
   if (extraRoot) {
-    for (const child of foldersOf(extraRoot)) absorbFolder(child, `Extras/${child.name}`, cards, "extra", notes, used);
-    for (const file of imagesOf(extraRoot)) absorbLoose(file, cards, "extra", `Extras/${file.name}`, notes, used);
+    // Less Text prints are the same cards with less rules text. They are not alternates of the main card: they get their own section.
+    const lessFolders = lessTextFolders(extraRoot);
+    // One group of files per folder: a Tokens folder inside Less Text has its own 1_1_ / 1_2_ pair, which is not the main folder's.
+    const lessGroups = lessFolders.flatMap((folder) => imageGroups(folder)).filter((files) => files.length);
+    const lessFiles = lessGroups.flat();
+    const extraTree = lessFolders.length ? withoutFolders(extraRoot, new Set(lessFolders)) : extraRoot;
+    for (const child of foldersOf(extraTree)) absorbFolder(child, `Extras/${child.name}`, cards, "extra", notes, used);
+    for (const file of imagesOf(extraTree)) absorbLoose(file, cards, "extra", `Extras/${file.name}`, notes, used);
+    if (lessFiles.length) {
+      lessCards = lessGroups
+        .flatMap((files) =>
+          cardsFromFiles(
+            files.map((node) => ({ node, parsed: parsePrintName(node.name) })),
+            "extra",
+            null,
+            used,
+            undefined,
+            "less-text",
+          ),
+        )
+        .map((card) => ({ ...card, defaultQty: 0, lessText: true as const }));
+      note(
+        notes,
+        "info",
+        "Less Text Variants",
+        lessFolders.map((folder) => folder.name).join(", "),
+        `${lessCards.length} card${lessCards.length === 1 ? "" : "s"} (${lessFiles.length} file${lessFiles.length === 1 ? "" : "s"}) from the Less Text folder are listed in their own Less Text Variants section, not as alternates of the main cards. All cards leaves them out.`,
+      );
+    }
+    tagSources(cards, extraSources(extraRoot));
   }
   if (kind === "deluxe") absorbDeluxeAlt(full, cards, used);
   markTones(cards, variants, primary, tokenFolder);
   const sourceFiles = kind === "deluxe" ? filesInsideStandardEdition(root) : [];
-  return finishEdition(kind, cards, collectBacks(backFiles), notes, sourceFiles);
+  return finishEdition(kind, [...cards, ...lessCards], collectBacks(backFiles), notes, sourceFiles);
 }
 
 function isBlackAndWhiteName(name: string): boolean {

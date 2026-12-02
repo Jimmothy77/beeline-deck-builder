@@ -165,5 +165,7 @@ describe("side tiles", () => {
     expect(sideTileSummary("extras", 24, 3)).toBe("24 extras, 3 added");
     expect(sideTileSummary("extras", 1, 0)).toBe("1 extra, 0 added");
     expect(sideTileSummary("tokens", 194, 0)).toBe("194 tokens, 0 added");
+    expect(sideTileSummary("lesstext", 122, 2)).toBe("122 Less Text cards, 2 added");
+    expect(sideTileSummary("lesstext", 1, 0)).toBe("1 Less Text card, 0 added");
   });
 });

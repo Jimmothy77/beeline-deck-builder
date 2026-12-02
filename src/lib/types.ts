@@ -20,7 +20,14 @@ export type ArtFile = {
   maskId?: string;
   /** Set only on the display copy made by foilView, for a print with no mask. Never stored. */
   noFoilMap?: true;
+  /**
+   * Where a file that is not the deck's own came from, so the art picker can tell look-alike tiles apart:
+   * "alternate" is an Alternate Art / Alt folder, "extras" is any other Extras folder. Absent on the deck's own files.
+   */
+  source?: ArtSource;
 };
+
+export type ArtSource = "alternate" | "extras";
 
 export type ArtTone = "color" | "bw";
 
@@ -42,6 +49,11 @@ export type DeckCard = {
   defaultQty: number;
   /** Unmatched black-and-white print. Absent on shipped catalogues. */
   bwOnly?: boolean;
+  /**
+   * A print from a "Less Text" folder. These are their own section (Less Text Variants), never alternates of the
+   * main card, and the All cards button leaves them at 0. Always role "extra".
+   */
+  lessText?: true;
 };
 
 export type CardBack = {

@@ -11,9 +11,11 @@
  * the list, and any folder it couldn't read, naming the folder path, never an id. Paid folders are never
  * requested, so their ids cannot land in the JSON.
  */
+import { readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { assertPublicTreeFree, buildShippedStandardTree, guardPublicTree, type Lister, type PublicTreeReport } from "../src/lib/crawl";
+import { dropIdenticalArts, type IdenticalGroup } from "../src/lib/identical";
 import { catalogueFromTree, isCompleteCollectionName, isFullDeckFolderName } from "../src/lib/group";
 import type { DeckIndex, RawNode } from "../src/lib/types";
 import { PUBLIC_FOLDER_PATHS } from "./public-folder-paths";
@@ -30,13 +32,19 @@ function arg(name: string, fallback: string): string {
   return value && !value.startsWith("--") ? value : fallback;
 }
 
+/** Byte-identical Standard files (same md5) to leave out, so the art picker never shows the same picture twice. */
+function identicalGroups(): IdenticalGroup[] {
+  const file = path.join(import.meta.dirname, "identical-standard-files.json");
+  return (JSON.parse(readFileSync(file, "utf8")) as { groups: IdenticalGroup[] }).groups;
+}
+
 async function buildDeck(root: string, deckQuery: string, out: string, expectId?: string) {
   const { deckName, tree } = await buildShippedStandardTree({
     rootId: root,
     deckQuery,
     list: (id) => listEmbedded(id),
   });
-  const catalogue = catalogueFromTree(tree, deckName);
+  const catalogue = dropIdenticalArts(catalogueFromTree(tree, deckName), identicalGroups());
   if (expectId && catalogue.id !== expectId) throw new Error(`“${deckQuery}” built as deck id ${catalogue.id}, not ${expectId}.`);
   const standard = catalogue.editions.filter((edition) => edition.printType === "standard" && edition.id === "standard");
   if (standard.length !== 1) throw new Error("Expected exactly one standard edition in the shipped catalogue.");

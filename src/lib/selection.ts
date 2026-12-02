@@ -83,7 +83,10 @@ export function designedSelection(edition: Edition): SavedCard[] {
     }));
 }
 
-/** One copy of every card in this edition, including tokens and other extras. */
+/**
+ * One copy of every card in this edition, including tokens and other extras. Less Text Variants are the one
+ * exception: they open at 0 and stay there until someone adds them from their own section.
+ */
 export function selectAllCards(edition: Edition, previous: SavedCard[], tone?: ArtTone | null): SavedCard[] {
   const prev = new Map(previous.map((card) => [card.cardId, card]));
   return edition.cards.map((card) => {
@@ -92,9 +95,14 @@ export function selectAllCards(edition: Edition, previous: SavedCard[], tone?: A
     return {
       cardId: card.id,
       locked: existing?.locked ?? false,
-      pairs: keep ? existing!.pairs : onePair(card, card.bwOnly ? 0 : 1, toneArtId(card.faces[0], tone) ?? defaultArtId(card), toneBackId(card, tone)),
+      pairs: keep ? existing!.pairs : onePair(card, card.bwOnly || card.lessText ? 0 : 1, toneArtId(card.faces[0], tone) ?? defaultArtId(card), toneBackId(card, tone)),
     };
   });
+}
+
+/** How many Less Text Variants this edition has. */
+export function lessTextCount(edition: Pick<Edition, "cards">): number {
+  return edition.cards.filter((card) => card.lessText).length;
 }
 
 /** True when the edition ships Color and Black and White files for the same cards, as SxF does. */
@@ -339,7 +347,10 @@ export function backOptions(
     if (card.role === "main" || card.id === cardId) continue;
     const face = card.faces[0];
     if (!face) continue;
-    const kind: BackKind = tokenTest(card) ? "token" : "alt";
+    const isToken = tokenTest(card);
+    // A Less Text print of a card is not an Alt Back. A Less Text token stays a token back, as it was.
+    if (card.lessText && !isToken) continue;
+    const kind: BackKind = isToken ? "token" : "alt";
     for (const art of inTone(artsOf(face), tone)) {
       out[kind].push({ kind, id: art.id, name: art.name, thumbId: art.thumbId, label: art.label || card.name, query: queryFor(face.name), cardId: card.id });
     }

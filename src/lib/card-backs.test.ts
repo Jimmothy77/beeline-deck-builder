@@ -92,10 +92,13 @@ describe("token lookup (one-time Scryfall cross-reference, committed)", () => {
       const deck = JSON.parse(readFileSync(path.join(root, "public/decks", name), "utf8")) as DeckCatalogue;
       for (const item of deck.editions.flatMap((ed) => ed.cards)) if (item.role !== "main" && isTokenCard(item)) tokens += 1;
       // Every extra and token has a lookup entry (or is listed as unmatched), as token-lookup.ts --check says.
-      const missing = deck.editions.flatMap((ed) => ed.cards).filter((item) => item.role !== "main").flatMap((item) => tokenQueryNames(item)).filter((query) => normalizeKey(query) && !own(TOKEN_LOOKUP, normalizeKey(query)) && !unmatched.has(normalizeKey(query)));
+      // A Less Text Variant that is a game card, not a token, is a print of a main card and is looked up as a card (card-facts.test.ts), not here.
+      const listedHere = deck.editions.flatMap((ed) => ed.cards).filter((item) => item.role !== "main" && (!item.lessText || isTokenCard(item)));
+      const missing = listedHere.flatMap((item) => tokenQueryNames(item)).filter((query) => normalizeKey(query) && !own(TOKEN_LOOKUP, normalizeKey(query)) && !unmatched.has(normalizeKey(query)));
       expect(missing, name).toEqual([]);
     }
-    expect(tokens).toBe(327);
+    // 328: the Less Text Ring pair (The Ring // The Ring Tempts You) is now its own token card; it used to be merged into Joshua as two alternates.
+    expect(tokens).toBe(328);
   });
 });
 

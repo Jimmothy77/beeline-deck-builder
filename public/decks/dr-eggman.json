@@ -726,7 +726,8 @@
                   "id": "1nOSTwGm5kSC6QAcpOzNOtc0TW9Bjxwdf",
                   "name": "Exotic Orchard (Chao Garden) 2.jpg",
                   "thumbId": "1nOSTwGm5kSC6QAcpOzNOtc0TW9Bjxwdf",
-                  "label": "Exotic Orchard (Chao Garden) 2"
+                  "label": "Exotic Orchard (Chao Garden) 2",
+                  "source": "extras"
                 }
               ]
             }
@@ -828,7 +829,8 @@
                   "id": "1a_jxSd3CWi9qSp0aQGOFMXwQ-ql7SxBM",
                   "name": "Gloomlake Verge (White Space) 2.jpg",
                   "thumbId": "1a_jxSd3CWi9qSp0aQGOFMXwQ-ql7SxBM",
-                  "label": "Gloomlake Verge (White Space) 2"
+                  "label": "Gloomlake Verge (White Space) 2",
+                  "source": "extras"
                 }
               ]
             }
@@ -930,19 +932,22 @@
                   "id": "1aP-vRSgnhzlX6wjH2A0-vL-jMd4oyKDP",
                   "name": "Krang, Utrom Warlord (Metal Sonic) 2.jpg",
                   "thumbId": "1aP-vRSgnhzlX6wjH2A0-vL-jMd4oyKDP",
-                  "label": "Krang, Utrom Warlord (Metal Sonic) 2"
+                  "label": "Krang, Utrom Warlord (Metal Sonic) 2",
+                  "source": "extras"
                 },
                 {
                   "id": "17HbztnsHeeA01CwkUAsTHbYBtlljmYK6",
                   "name": "Krang, Utrom Warlord (Metal Sonic) 3.jpg",
                   "thumbId": "17HbztnsHeeA01CwkUAsTHbYBtlljmYK6",
-                  "label": "Krang, Utrom Warlord (Metal Sonic) 3"
+                  "label": "Krang, Utrom Warlord (Metal Sonic) 3",
+                  "source": "extras"
                 },
                 {
                   "id": "1NXLTPhVq1zF1ZE_7wRPch-K965JyVR95",
                   "name": "Krang, Utrom Warlord (Metal Sonic) 4.jpg",
                   "thumbId": "1NXLTPhVq1zF1ZE_7wRPch-K965JyVR95",
-                  "label": "Krang, Utrom Warlord (Metal Sonic) 4"
+                  "label": "Krang, Utrom Warlord (Metal Sonic) 4",
+                  "source": "extras"
                 }
               ]
             }
@@ -1272,7 +1277,8 @@
                   "id": "11y51Tg7blyWNCVKesfQ1X5fch6FbZl3c",
                   "name": "Prismatic Vista (Green Hill).jpg",
                   "thumbId": "11y51Tg7blyWNCVKesfQ1X5fch6FbZl3c",
-                  "label": "Prismatic Vista (Green Hill)"
+                  "label": "Prismatic Vista (Green Hill)",
+                  "source": "extras"
                 }
               ]
             }
@@ -1830,7 +1836,8 @@
                   "id": "1y9JCgUEYRGynbi7GYNUVwDI7wheBRAvg",
                   "name": "Thundering Falls (Sky Sanctuary) 2.jpg",
                   "thumbId": "1y9JCgUEYRGynbi7GYNUVwDI7wheBRAvg",
-                  "label": "Thundering Falls (Sky Sanctuary) 2"
+                  "label": "Thundering Falls (Sky Sanctuary) 2",
+                  "source": "extras"
                 }
               ]
             }
@@ -1856,7 +1863,8 @@
                   "id": "1a_GtotyFXPI2GLXVGBxogT7b9QCKam28",
                   "name": "Tinybones, Bauble Burglar (Rouge the Bat) 2.jpg",
                   "thumbId": "1a_GtotyFXPI2GLXVGBxogT7b9QCKam28",
-                  "label": "Tinybones, Bauble Burglar (Rouge the Bat) 2"
+                  "label": "Tinybones, Bauble Burglar (Rouge the Bat) 2",
+                  "source": "extras"
                 }
               ]
             }
@@ -1920,13 +1928,15 @@
                   "id": "1j6-t7YLZglnIC3RxP-xcgdQjemHHKGXY",
                   "name": "Undercity Sewers (Chemical Plant) 2.jpg",
                   "thumbId": "1j6-t7YLZglnIC3RxP-xcgdQjemHHKGXY",
-                  "label": "Undercity Sewers (Chemical Plant) 2"
+                  "label": "Undercity Sewers (Chemical Plant) 2",
+                  "source": "extras"
                 },
                 {
                   "id": "1bEUQXzyRgBV_DUIJsalPbTkvTUrHAJkZ",
                   "name": "Undercity Sewers (Chemical Plant) 3.jpg",
                   "thumbId": "1bEUQXzyRgBV_DUIJsalPbTkvTUrHAJkZ",
-                  "label": "Undercity Sewers (Chemical Plant) 3"
+                  "label": "Undercity Sewers (Chemical Plant) 3",
+                  "source": "extras"
                 }
               ]
             }
@@ -2344,7 +2354,8 @@
                 "id": "16xRH1MWBRq0_Ir0CVInn1Ajo2NmQT5K7",
                 "name": "Cryptothrall 2.jpg",
                 "thumbId": "16xRH1MWBRq0_Ir0CVInn1Ajo2NmQT5K7",
-                "label": "Cryptothrall 2"
+                "label": "Cryptothrall 2",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2363,7 +2374,8 @@
                 "id": "1ElwpnMPZpeiirW3dxtXXX25NPw3oz6XY",
                 "name": "Dr. Eggman 2.jpg",
                 "thumbId": "1ElwpnMPZpeiirW3dxtXXX25NPw3oz6XY",
-                "label": "Dr. Eggman 2"
+                "label": "Dr. Eggman 2",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2382,7 +2394,8 @@
                 "id": "1-tmwiVqc8yDKR3NovCB3ZolbVJMgRMJa",
                 "name": "Dr. Eggman 3.jpg",
                 "thumbId": "1-tmwiVqc8yDKR3NovCB3ZolbVJMgRMJa",
-                "label": "Dr. Eggman 3"
+                "label": "Dr. Eggman 3",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2401,7 +2414,8 @@
                 "id": "1VgFkiHjag7NEFgHXzvoWOq_1YeB8sYs1",
                 "name": "Dr. Eggman 4.jpg",
                 "thumbId": "1VgFkiHjag7NEFgHXzvoWOq_1YeB8sYs1",
-                "label": "Dr. Eggman 4"
+                "label": "Dr. Eggman 4",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2420,7 +2434,8 @@
                 "id": "1wxVA3yryTAydyek7NLHdxY5VJ0hjZzE8",
                 "name": "Dr. Eggman 5.jpg",
                 "thumbId": "1wxVA3yryTAydyek7NLHdxY5VJ0hjZzE8",
-                "label": "Dr. Eggman 5"
+                "label": "Dr. Eggman 5",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2439,7 +2454,8 @@
                 "id": "10ocQPhloRTLC5x_RFq2TTodUNVScaVyo",
                 "name": "Fierce Guardianship 2.jpg",
                 "thumbId": "10ocQPhloRTLC5x_RFq2TTodUNVScaVyo",
-                "label": "Fierce Guardianship 2"
+                "label": "Fierce Guardianship 2",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2458,7 +2474,8 @@
                 "id": "1lLQQ5AAVfRNwYYQB--q09fw-fBWmidsK",
                 "name": "Island Chaos.jpg",
                 "thumbId": "1lLQQ5AAVfRNwYYQB--q09fw-fBWmidsK",
-                "label": "Island Chaos"
+                "label": "Island Chaos",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2477,7 +2494,8 @@
                 "id": "1CoesSiwpORfbck_nh9rNZrI8YWXoVUEj",
                 "name": "Knuckles the Echidna 2.jpg",
                 "thumbId": "1CoesSiwpORfbck_nh9rNZrI8YWXoVUEj",
-                "label": "Knuckles the Echidna 2"
+                "label": "Knuckles the Echidna 2",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2496,7 +2514,8 @@
                 "id": "1O7IaXeVvZ2MoSHlUowryPPk-9_PVKply",
                 "name": "Knuckles the Echidna 3.jpg",
                 "thumbId": "1O7IaXeVvZ2MoSHlUowryPPk-9_PVKply",
-                "label": "Knuckles the Echidna 3"
+                "label": "Knuckles the Echidna 3",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2515,7 +2534,8 @@
                 "id": "1c0OW_sYRB5eHVORcU_nZBT0I3fVuXGra",
                 "name": "Mountain Chaos.jpg",
                 "thumbId": "1c0OW_sYRB5eHVORcU_nZBT0I3fVuXGra",
-                "label": "Mountain Chaos"
+                "label": "Mountain Chaos",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2534,7 +2554,8 @@
                 "id": "1yPjKV7rK-2UMgWQpN07JctJ8evFhH344",
                 "name": "Scrap Trawler 2.jpg",
                 "thumbId": "1yPjKV7rK-2UMgWQpN07JctJ8evFhH344",
-                "label": "Scrap Trawler 2"
+                "label": "Scrap Trawler 2",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2553,7 +2574,8 @@
                 "id": "1belwtYzch9z7IU9qoscbgMo9lsWNZiOY",
                 "name": "Shadow the Hedgehog 2.jpg",
                 "thumbId": "1belwtYzch9z7IU9qoscbgMo9lsWNZiOY",
-                "label": "Shadow the Hedgehog 2"
+                "label": "Shadow the Hedgehog 2",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2572,7 +2594,8 @@
                 "id": "1UV05SfZzLzB7N7V3qt05XWf3q1OKcvLp",
                 "name": "Shadow the Hedgehog 3.jpg",
                 "thumbId": "1UV05SfZzLzB7N7V3qt05XWf3q1OKcvLp",
-                "label": "Shadow the Hedgehog 3"
+                "label": "Shadow the Hedgehog 3",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2591,7 +2614,8 @@
                 "id": "1HRqc9wODNTYTmAS5lb8CHM7RZDKVqf9K",
                 "name": "Steel Overseer (Captain Whisker).jpg",
                 "thumbId": "1HRqc9wODNTYTmAS5lb8CHM7RZDKVqf9K",
-                "label": "Steel Overseer (Captain Whisker)"
+                "label": "Steel Overseer (Captain Whisker)",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2610,7 +2634,8 @@
                 "id": "1kUezMs8g1lNpxdKderF3uGyNRqhTz4Le",
                 "name": "Swamp Chaos.jpg",
                 "thumbId": "1kUezMs8g1lNpxdKderF3uGyNRqhTz4Le",
-                "label": "Swamp Chaos"
+                "label": "Swamp Chaos",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2629,7 +2654,8 @@
                 "id": "1kEYmvu_XsvAQHsFZKbpX3_pOiyhtijEM",
                 "name": "Wastes Chaos.jpg",
                 "thumbId": "1kEYmvu_XsvAQHsFZKbpX3_pOiyhtijEM",
-                "label": "Wastes Chaos"
+                "label": "Wastes Chaos",
+                "source": "extras"
               },
               "alternates": []
             }

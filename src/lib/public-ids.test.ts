@@ -527,10 +527,12 @@ describe("SxF and Floating World default totals", () => {
 });
 
 describe("shipped double-faced cards", () => {
-  it("keeps the real back faces: X-Men 7, KPDH 1, Nier 1, and three Terra backs", () => {
-    const deck = (name: string) => JSON.parse(readFileSync(path.join(root, "public/decks", name), "utf8")) as { editions: { name: string; cards: { name: string; faces: { alternates?: unknown[] }[] }[] }[] };
+  it("keeps the real back faces: X-Men 7 (plus 8 Less Text pairs), KPDH 1, Nier 1, and three Terra backs", () => {
+    const deck = (name: string) => JSON.parse(readFileSync(path.join(root, "public/decks", name), "utf8")) as { editions: { name: string; cards: { name: string; lessText?: boolean; faces: { alternates?: unknown[] }[] }[] }[] };
     const faces = (name: string) => deck(name).editions.find((edition) => edition.name === "Standard")!.cards.filter((card) => card.faces.length > 1);
-    expect(faces("x-men.json")).toHaveLength(7);
+    // The 7 main-deck pairs, then the Less Text Variants' own pairs: those 7 again plus The Ring // The Ring Tempts You.
+    expect(faces("x-men.json").filter((card) => !card.lessText)).toHaveLength(7);
+    expect(faces("x-men.json").filter((card) => card.lessText)).toHaveLength(8);
     expect(faces("kpdh.json")).toHaveLength(1);
     expect(faces("nier.json")).toHaveLength(1);
     const terra = faces("persona-5.json").find((card) => card.name.startsWith("Terra, Magical Adept"));

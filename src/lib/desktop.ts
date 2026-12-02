@@ -138,7 +138,7 @@ export function backToTopVisible(scrollY: number): boolean {
   return scrollY > 0;
 }
 
-export type SideKind = "extras" | "tokens";
+export type SideKind = "extras" | "tokens" | "lesstext";
 
 /**
  * Tokens get the compact tile and overlay when there are more than this many.
@@ -148,11 +148,12 @@ export const TOKEN_TILE_THRESHOLD = 8;
 
 export function usesSideTile(kind: SideKind, count: number): boolean {
   if (count <= 0) return false;
-  return kind === "extras" ? true : count > TOKEN_TILE_THRESHOLD;
+  return kind === "tokens" ? count > TOKEN_TILE_THRESHOLD : true;
 }
 
 /** "24 extras, 3 added". Added counts cards with at least one copy. */
 export function sideTileSummary(kind: SideKind, total: number, added: number): string {
-  const noun = kind === "extras" ? (total === 1 ? "extra" : "extras") : total === 1 ? "token" : "tokens";
+  const noun =
+    kind === "extras" ? (total === 1 ? "extra" : "extras") : kind === "lesstext" ? (total === 1 ? "Less Text card" : "Less Text cards") : total === 1 ? "token" : "tokens";
   return `${total} ${noun}, ${added} added`;
 }

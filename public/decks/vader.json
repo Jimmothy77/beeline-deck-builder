@@ -85,7 +85,8 @@
                   "id": "1sVDYAqpsWk8SXfDukXeWvW7RkA9N9Ogl",
                   "name": "Arcane Signet 2.jpg",
                   "thumbId": "1sVDYAqpsWk8SXfDukXeWvW7RkA9N9Ogl",
-                  "label": "Arcane Signet 2"
+                  "label": "Arcane Signet 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -339,7 +340,8 @@
                   "id": "14oFHA0XaKFwP0m-UoEKi9YUW5XTcYfhD",
                   "name": "Damnation 1.jpg",
                   "thumbId": "14oFHA0XaKFwP0m-UoEKi9YUW5XTcYfhD",
-                  "label": "Damnation 1"
+                  "label": "Damnation 1",
+                  "source": "alternate"
                 }
               ]
             }
@@ -631,7 +633,8 @@
                   "id": "1XMPrE-aJD_Ff5v6tVksDiFCJ7W62Z_B0",
                   "name": "Ghost Vacuum 2.jpg",
                   "thumbId": "1XMPrE-aJD_Ff5v6tVksDiFCJ7W62Z_B0",
-                  "label": "Ghost Vacuum 2"
+                  "label": "Ghost Vacuum 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -847,7 +850,8 @@
                   "id": "1T70QrSh9wY9gQ9CC6nLnG8W5-w90hjL7",
                   "name": "Kaervek, the Punisher 2.jpg",
                   "thumbId": "1T70QrSh9wY9gQ9CC6nLnG8W5-w90hjL7",
-                  "label": "Kaervek, the Punisher 2"
+                  "label": "Kaervek, the Punisher 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1025,7 +1029,8 @@
                   "id": "1gV4cvcJ5zPZDFVHg12xVpYbzwnk2lxmM",
                   "name": "Opposition Agent 2.jpg",
                   "thumbId": "1gV4cvcJ5zPZDFVHg12xVpYbzwnk2lxmM",
-                  "label": "Opposition Agent 2"
+                  "label": "Opposition Agent 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1298,7 +1303,8 @@
                   "id": "1e50wgnVvCV91RVph6IYgQLZFWFfXzhWG",
                   "name": "Sol Ring 2.jpg",
                   "thumbId": "1e50wgnVvCV91RVph6IYgQLZFWFfXzhWG",
-                  "label": "Sol Ring 2"
+                  "label": "Sol Ring 2",
+                  "source": "alternate"
                 }
               ]
             }
@@ -1932,13 +1938,15 @@
                   "id": "17kyCDlzW4ecxNGoim49V3M2F6r2WYjAv",
                   "name": "Word of Command 2.jpg",
                   "thumbId": "17kyCDlzW4ecxNGoim49V3M2F6r2WYjAv",
-                  "label": "Word of Command 2"
+                  "label": "Word of Command 2",
+                  "source": "alternate"
                 },
                 {
                   "id": "1DCiBGIFxFPQ1bi2KLXFnUQ58kKN0Port",
                   "name": "Word of Command 3.jpg",
                   "thumbId": "1DCiBGIFxFPQ1bi2KLXFnUQ58kKN0Port",
-                  "label": "Word of Command 3"
+                  "label": "Word of Command 3",
+                  "source": "alternate"
                 }
               ]
             }
@@ -2356,7 +2364,8 @@
                 "id": "1KF9xl0UcgzmqboR2WfF_hlTZd4g6FNUg",
                 "name": "Maralen of the Mornsnong 2.jpg",
                 "thumbId": "1KF9xl0UcgzmqboR2WfF_hlTZd4g6FNUg",
-                "label": "Maralen of the Mornsnong 2"
+                "label": "Maralen of the Mornsnong 2",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2375,7 +2384,8 @@
                 "id": "19tfBqn4mDb0OCTe8T5MOv8piolpF5fiS",
                 "name": "Curtain's Call.jpg",
                 "thumbId": "19tfBqn4mDb0OCTe8T5MOv8piolpF5fiS",
-                "label": "Curtain's Call"
+                "label": "Curtain's Call",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2394,7 +2404,8 @@
                 "id": "1LpgORMyZJenkxi8dOXX7GjiC9GggBVbk",
                 "name": "Doom Whisperer.jpg",
                 "thumbId": "1LpgORMyZJenkxi8dOXX7GjiC9GggBVbk",
-                "label": "Doom Whisperer"
+                "label": "Doom Whisperer",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2413,7 +2424,8 @@
                 "id": "1T4qmvierJHeWeuHwUo7A_Z7FK0jnrrPI",
                 "name": "Fandaniel, Telophoroi Ascian.jpg",
                 "thumbId": "1T4qmvierJHeWeuHwUo7A_Z7FK0jnrrPI",
-                "label": "Fandaniel, Telophoroi Ascian"
+                "label": "Fandaniel, Telophoroi Ascian",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2432,7 +2444,8 @@
                 "id": "1FL6bb0F3QHlynu6vtSvHGth2GohRxuwU",
                 "name": "K'rrik, Son of Yawgmoth.jpg",
                 "thumbId": "1FL6bb0F3QHlynu6vtSvHGth2GohRxuwU",
-                "label": "K'rrik, Son of Yawgmoth"
+                "label": "K'rrik, Son of Yawgmoth",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2451,7 +2464,8 @@
                 "id": "1rKs2jH__kBXJ3RWsulANfTi5fI-e1OYP",
                 "name": "Throne of Eldraine.jpg",
                 "thumbId": "1rKs2jH__kBXJ3RWsulANfTi5fI-e1OYP",
-                "label": "Throne of Eldraine"
+                "label": "Throne of Eldraine",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2470,7 +2484,8 @@
                 "id": "18n_KlqoIM8HT_QPqTkqT44HOSH6LB4TO",
                 "name": "Tormod, the Desecrator.jpg",
                 "thumbId": "18n_KlqoIM8HT_QPqTkqT44HOSH6LB4TO",
-                "label": "Tormod, the Desecrator"
+                "label": "Tormod, the Desecrator",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2489,7 +2504,8 @@
                 "id": "1kIVn394gQHt7nPEW8E3kB0_j5oaaNQmz",
                 "name": "Vilis, Broker of Blood.jpg",
                 "thumbId": "1kIVn394gQHt7nPEW8E3kB0_j5oaaNQmz",
-                "label": "Vilis, Broker of Blood"
+                "label": "Vilis, Broker of Blood",
+                "source": "alternate"
               },
               "alternates": []
             }
@@ -2508,7 +2524,8 @@
                 "id": "127hAPr8POIlgN-zPa801ZdINfmP0aeOD",
                 "name": "Agatha's Soul Cauldron.jpg",
                 "thumbId": "127hAPr8POIlgN-zPa801ZdINfmP0aeOD",
-                "label": "Agatha's Soul Cauldron"
+                "label": "Agatha's Soul Cauldron",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2527,7 +2544,8 @@
                 "id": "1geMKiTOeDPOS2L_PR_6pjStsQOs6Aacn",
                 "name": "Cabal Ritual.jpg",
                 "thumbId": "1geMKiTOeDPOS2L_PR_6pjStsQOs6Aacn",
-                "label": "Cabal Ritual"
+                "label": "Cabal Ritual",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2546,7 +2564,8 @@
                 "id": "1-JM0KMRz6W6ksZXGGkT0-sS4aWe-dO0_",
                 "name": "Cabal Stronghold.jpg",
                 "thumbId": "1-JM0KMRz6W6ksZXGGkT0-sS4aWe-dO0_",
-                "label": "Cabal Stronghold"
+                "label": "Cabal Stronghold",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2565,7 +2584,8 @@
                 "id": "11YR-exMvJoiGtLigB1wzLpOF-xmD0hmU",
                 "name": "Languish.jpg",
                 "thumbId": "11YR-exMvJoiGtLigB1wzLpOF-xmD0hmU",
-                "label": "Languish"
+                "label": "Languish",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2584,7 +2604,8 @@
                 "id": "1l1BmWfkmgprkl5ssAD60Wefql6dKBb8x",
                 "name": "Swamp Extra.jpg",
                 "thumbId": "1l1BmWfkmgprkl5ssAD60Wefql6dKBb8x",
-                "label": "Swamp Extra"
+                "label": "Swamp Extra",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2603,7 +2624,8 @@
                 "id": "13Ahfpub5f2cMtfdSqPn6dEYvGQfckNvL",
                 "name": "Ulcerate.jpg",
                 "thumbId": "13Ahfpub5f2cMtfdSqPn6dEYvGQfckNvL",
-                "label": "Ulcerate"
+                "label": "Ulcerate",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2622,7 +2644,8 @@
                 "id": "1mDYNqei5zEErP3pb9kbZH5dZAjSY9-7F",
                 "name": "Cabal Stronghold.jpg",
                 "thumbId": "1mDYNqei5zEErP3pb9kbZH5dZAjSY9-7F",
-                "label": "Cabal Stronghold"
+                "label": "Cabal Stronghold",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2641,7 +2664,8 @@
                 "id": "1SDCZ2w5szGVm33lz8y4mqT1PjufPQZqM",
                 "name": "Culling the Weak.jpg",
                 "thumbId": "1SDCZ2w5szGVm33lz8y4mqT1PjufPQZqM",
-                "label": "Culling the Weak"
+                "label": "Culling the Weak",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2660,7 +2684,8 @@
                 "id": "1dzDo04GOb74nJNx8PmCTJE_sa3I50u70",
                 "name": "Deadly Rollick.jpg",
                 "thumbId": "1dzDo04GOb74nJNx8PmCTJE_sa3I50u70",
-                "label": "Deadly Rollick"
+                "label": "Deadly Rollick",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2679,7 +2704,8 @@
                 "id": "1F-DomACJSyFTnkxaI-oojyYcsyU8psRk",
                 "name": "Orcish Bowmasters - ALT.jpg",
                 "thumbId": "1F-DomACJSyFTnkxaI-oojyYcsyU8psRk",
-                "label": "Orcish Bowmasters - ALT"
+                "label": "Orcish Bowmasters - ALT",
+                "source": "extras"
               },
               "alternates": []
             }
@@ -2698,7 +2724,8 @@
                 "id": "1gP-6Bp8ahHRXLWew1Ldur6QXiuaZ0QK7",
                 "name": "Phyrexian Tower.jpg",
                 "thumbId": "1gP-6Bp8ahHRXLWew1Ldur6QXiuaZ0QK7",
-                "label": "Phyrexian Tower"
+                "label": "Phyrexian Tower",
+                "source": "extras"
               },
               "alternates": []
             }
