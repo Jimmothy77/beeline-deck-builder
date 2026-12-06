@@ -1,6 +1,6 @@
 import { canShowFoil, FOIL_CAPTION, FOIL_MAPS_MISSING_NOTE, foilMapsMissing, foilView, NO_FOIL_MAP, readShowFoil, writeShowFoil } from "@/lib/foil-maps";
 import { Component, type ReactNode, useCallback, useId, useMemo, useRef, useState } from "react";
-import { ChevronLeft, Copy, Dices, Download, Eraser, Lock, LockOpen, Save, SlidersHorizontal, Undo2 } from "lucide-react";
+import { ChevronLeft, Copy, Dices, Download, Eraser, Lock, LockOpen, Plus, Save, SlidersHorizontal, Undo2 } from "lucide-react";
 import { BackToTop } from "@/components/BackToTop";
 import { CardFilterPanel } from "@/components/CardFilterPanel";
 import type { FlyoutCard } from "@/components/CardFlyout";
@@ -137,7 +137,8 @@ export function BuilderView({
   const [filtersOpen, setFiltersOpen] = useState(false);
   /** The last Clear all or Clear shown. Any other change in the builder ends it, so Undo never throws away a later edit. */
   const [cleared, setCleared] = useState<{ scope: ClearScope; deckId: string; before: SavedCard[]; after: string; status: string; undo: string } | null>(null);
-  const [artTarget, setArtTarget] = useState<{ cardId: string; pairIndex: number; side: "front" | "back" } | null>(null);
+  /** The art picker's card. adding: opened from the + slot, so a pick adds an art line instead of changing one. */
+  const [artTarget, setArtTarget] = useState<{ cardId: string; pairIndex: number; side: "front" | "back"; adding?: boolean } | null>(null);
   const [backsOpen, setBacksOpen] = useState(false);
   // Set when All cards is pressed on a deck that has Less Text Variants, to say they were not added.
   const [lessTextNotice, setLessTextNotice] = useState<string | null>(null);
@@ -254,10 +255,23 @@ export function BuilderView({
     writeCard(card, pairs, saved.locked);
   }
 
-  function addPair(card: DeckCard) {
+  /** The + slot after a card's arts: opens the art picker to add an art, whatever art the card is on now. */
+  function openAddArt(card: DeckCard) {
+    setArtTarget({ cardId: card.id, pairIndex: -1, side: "front", adding: true });
+  }
+
+  /**
+   * A pick from the + slot. An art already on one of the card's lines adds a copy to that line; any other art
+   * becomes a new line with one copy, on the back face file in the deck's tone, like every new line.
+   */
+  function addArt(card: DeckCard, artId: string) {
     const saved = byId.get(card.id);
-    const pairs = [...(saved?.pairs ?? []), newPair(card, 1, tone)];
-    writeCard(card, pairs, saved?.locked ?? false);
+    const pairs = saved?.pairs ?? [];
+    const face = card.faces[0];
+    const same = face ? pairs.findIndex((pair) => chosenArt(face, pair.art)?.id === artId) : -1;
+    const next = same >= 0 ? pairs.map((pair, index) => (index === same ? { ...pair, qty: Math.min(99, pair.qty + 1) } : pair)) : [...pairs, { ...newPair(card, 1, tone), art: artId }];
+    writeCard(card, next, saved?.locked ?? false);
+    closeEditor();
   }
 
   function closeEditor() {
@@ -392,7 +406,7 @@ export function BuilderView({
               onQty={(index, qty) => changePair(card, index, qty)}
               onLock={(locked) => writeCard(card, byId.get(card.id)?.pairs ?? [], locked)}
               onArt={(index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })}
-              onAdd={() => addPair(card)}
+              onAdd={() => openAddArt(card)}
             />
           ))}
         </ul>
@@ -402,10 +416,10 @@ export function BuilderView({
 
   const addPane = (
     <div className="flex flex-col gap-6">
-      <AddGroup title="Tokens" cards={tokens} empty={filtering ? "No tokens match the filter." : "No tokens in this deck."} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
-      <AddGroup title="Extras" cards={extras} empty={filtering ? "No extras match the filter." : "No sideboard or extra cards in this deck."} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
+      <AddGroup title="Tokens" cards={tokens} empty={filtering ? "No tokens match the filter." : "No tokens in this deck."} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => openAddArt(card)} />
+      <AddGroup title="Extras" cards={extras} empty={filtering ? "No extras match the filter." : "No sideboard or extra cards in this deck."} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => openAddArt(card)} />
       {hasLessText ? (
-        <AddGroup title="Less Text Variants" cards={lessTexts} empty="No Less Text Variants match the filter." byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
+        <AddGroup title="Less Text Variants" cards={lessTexts} empty="No Less Text Variants match the filter." byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => openAddArt(card)} />
       ) : null}
     </div>
   );
@@ -430,12 +444,12 @@ export function BuilderView({
             flyout={flyout.bind}
             onQty={(index, qty) => changePair(card, index, qty)}
             onArt={(index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })}
-            onAdd={() => addPair(card)}
+            onAdd={() => openAddArt(card)}
           />
         )}
       />
     ) : (
-      <AddGroup title={title} cards={cards} empty={empty} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => addPair(card)} />
+      <AddGroup title={title} cards={cards} empty={empty} byId={byId} overrides={overrides} mark={factsMark} flyout={flyout.bind} onQty={(card, index, qty) => changePair(card, index, qty)} onArt={(card, index, side) => setArtTarget({ cardId: card.id, pairIndex: index, side })} onAdd={(card) => openAddArt(card)} />
     );
 
   const desktopAddPane = (
@@ -685,13 +699,13 @@ export function BuilderView({
         </details>
       )}
 
-      <p className="pb-6 text-xs text-muted-foreground lg:pb-20">Card designs by Beespair. A deck list sets the opening counts, basic lands included. Without a list, basic lands never open at 0. Main-deck tokens never open at 0. Random rerolls unlocked main-deck cards to one print. All cards does the same, and leaves a black-and-white-only card at zero until you add it. Add another art when you want a second file of the same card.{hasLessText ? " Less Text Variants have their own section: All cards and Random leave them out, so add the ones you want yourself." : ""}</p>
+      <p className="pb-6 text-xs text-muted-foreground lg:pb-20">Card designs by Beespair. A deck list sets the opening counts, basic lands included. Without a list, basic lands never open at 0. Main-deck tokens never open at 0. Random rerolls unlocked main-deck cards to one print. All cards does the same, and leaves a black-and-white-only card at zero until you add it. To add another art of a card, use the + slot after its arts.{hasLessText ? " Less Text Variants have their own section: All cards and Random leave them out, so add the ones you want yourself." : ""}</p>
 
       <Dialog open={Boolean(artFace)} onOpenChange={(open) => !open && closeEditor()}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{artFace?.name}</DialogTitle>
-            <DialogDescription>Choose the art for this face. The deck's own file is marked In deck.</DialogDescription>
+            <DialogDescription>{artTarget?.adding ? "Choose an art to add as its own line. An art the card already has gets one more copy on its line. The deck's own file is marked In deck." : "Choose the art for this face. The deck's own file is marked In deck."}</DialogDescription>
           </DialogHeader>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {artOptions.map((art) => {
@@ -701,7 +715,7 @@ export function BuilderView({
                 <li key={art.id}>
                   <button
                     type="button"
-                    onClick={() => artCard && artTarget && chooseArt(artCard, artTarget.pairIndex, artTarget.side, art.id)}
+                    onClick={() => artCard && artTarget && (artTarget.adding ? addArt(artCard, art.id) : chooseArt(artCard, artTarget.pairIndex, artTarget.side, art.id))}
                     className={`w-full rounded-xl border p-2 text-left ${selected ? "border-primary ring-2 ring-primary" : "border-border"}`}
                   >
                     <CardThumb id={art.thumbId} alt={art.label} tag={art.noFoilMap ? NO_FOIL_MAP : undefined} />
@@ -721,7 +735,7 @@ export function BuilderView({
               );
             })}
           </ul>
-          {artCard && artBacks ? (
+          {artCard && artBacks && !artTarget?.adding ? (
             <CardBackSection ownBack={artOwnBack?.name ?? null} deckBack={back ?? null} options={artBacks} override={artOverride} tab={artBackTab} onTab={setBackTab} onPick={(fileId) => pickCardBack(artCard, fileId)} />
           ) : null}
         </DialogContent>
@@ -978,10 +992,24 @@ function CardTile({
           );
         })}
       </ul>
-      <Button type="button" variant="ghost" className="mt-1 h-8 px-2 text-xs" onClick={onAdd}>
-        Add another art
-      </Button>
+      <AddArtSlot name={card.name} onAdd={onAdd} />
     </li>
+  );
+}
+
+/** A short dashed bar with a + after a card's arts. It is 44px tall so it is easy to tap, not card-sized, so the tile stays short. It opens the art picker; the pick is added as its own line. */
+function AddArtSlot({ name, onAdd }: { name: string; onAdd: () => void }) {
+  return (
+    <button
+      type="button"
+      data-add-art=""
+      title="Add another art"
+      aria-label={`Add another art of ${name}`}
+      onClick={onAdd}
+      className="mt-2 flex h-11 w-full items-center justify-center rounded-md border-2 border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none"
+    >
+      <Plus aria-hidden="true" className="size-6" strokeWidth={2} />
+    </button>
   );
 }
 
@@ -1087,9 +1115,7 @@ export function AddItem({
           </div>
         );
       })}
-      <Button type="button" variant="ghost" className="h-8 justify-start px-2 text-xs" onClick={onAdd}>
-        Add another art
-      </Button>
+      <AddArtSlot name={card.name} onAdd={onAdd} />
     </li>
   );
 }

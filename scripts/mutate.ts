@@ -796,7 +796,7 @@ const mutations: Mutation[] = [
     name: "v0.1.28 tone: Add another art on the default back",
     file: "src/components/BuilderView.tsx",
     test: "starts a new art row",
-    edits: [{ from: "[...(saved?.pairs ?? []), newPair(card, 1, tone)]", to: "[...(saved?.pairs ?? []), newPair(card, 1, null)]" }],
+    edits: [{ from: "[...pairs, { ...newPair(card, 1, tone), art: artId }]", to: "[...pairs, { ...newPair(card, 1, null), art: artId }]" }],
   },
   {
     name: "v0.1.28 tone: added card on the default back",
@@ -4564,6 +4564,79 @@ const mutations: Mutation[] = [
       { from: "byCardPick(asName(face.name), manyArts, group, others)", to: "byCardPick(asName(face.name), manyArts, group)" },
       { from: "byCardPick(asName(card.name), manyArts, group, others)", to: "byCardPick(asName(card.name), manyArts, group)" },
     ],
+  },
+  // v0.1.41: the + slot after a card's arts (add-art-slot.test.tsx).
+  {
+    name: "v41-add the + slot opens nothing",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and a 3rd art of a main card",
+    edits: [{ from: "    setArtTarget({ cardId: card.id, pairIndex: -1, side: \"front\", adding: true });", to: "    void card;" }],
+  },
+  {
+    name: "v41-add a pick from the + changes line 1 instead",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and a 3rd art of a main card",
+    edits: [{ from: "(artTarget.adding ? addArt(artCard, art.id) : chooseArt(artCard, artTarget.pairIndex, artTarget.side, art.id))", to: "(void addArt, chooseArt(artCard, artTarget.pairIndex, artTarget.side, art.id))" }],
+  },
+  {
+    name: "v41-add a known art gets a duplicate line",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a copy to the line that already has the picked art",
+    edits: [{ from: "    const same = face ? pairs.findIndex((pair) => chosenArt(face, pair.art)?.id === artId) : -1;", to: "    const same = face ? -1 : -1;" }],
+  },
+  {
+    name: "v41-add a bump adds two",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a copy to the line that already has the picked art",
+    edits: [{ from: "{ ...pair, qty: Math.min(99, pair.qty + 1) }", to: "{ ...pair, qty: Math.min(99, pair.qty + 2) }" }],
+  },
+  {
+    name: "v41-add new line starts at two",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and a 3rd art of a main card",
+    edits: [{ from: "[...pairs, { ...newPair(card, 1, tone), art: artId }]", to: "[...pairs, { ...newPair(card, 2, tone), art: artId }]" }],
+  },
+  {
+    name: "v41-add new line on the default art",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and a 3rd art of a main card",
+    edits: [{ from: "[...pairs, { ...newPair(card, 1, tone), art: artId }]", to: "[...pairs, newPair(card, 1, tone)]" }],
+  },
+  {
+    name: "v41-add the lock is dropped",
+    file: "src/components/BuilderView.tsx",
+    test: "keeps a card's lock when an art is added",
+    edits: [{ from: "    writeCard(card, next, saved?.locked ?? false);\n    closeEditor();", to: "    writeCard(card, next, false);\n    closeEditor();" }],
+  },
+  {
+    name: "v41-add the picker stays open",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and a 3rd art of a main card",
+    edits: [{ from: "    writeCard(card, next, saved?.locked ?? false);\n    closeEditor();", to: "    writeCard(card, next, saved?.locked ?? false);" }],
+  },
+  {
+    name: "v41-add back section shown when adding",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and a 3rd art of a main card",
+    edits: [{ from: "{artCard && artBacks && !artTarget?.adding ? (", to: "{artCard && artBacks ? (" }],
+  },
+  {
+    name: "v41-add no slot on tokens and extras",
+    file: "src/components/BuilderView.tsx",
+    test: "adds a 2nd and 3rd art of a token",
+    edits: [{ from: "      })}\n      <AddArtSlot name={card.name} onAdd={onAdd} />\n", to: "      })}\n" }],
+  },
+  {
+    name: "v41-add no slot on main cards",
+    file: "src/components/BuilderView.tsx",
+    test: "is a blank slot with a",
+    edits: [{ from: "      </ul>\n      <AddArtSlot name={card.name} onAdd={onAdd} />\n", to: "      </ul>\n" }],
+  },
+  {
+    name: "v41-add the slot is card-sized again",
+    file: "src/components/BuilderView.tsx",
+    test: "is a blank slot with a",
+    edits: [{ from: "      className=\"mt-2 flex h-11 w-full items-center justify-center rounded-md border-2 border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none\"", to: "      className=\"mt-2 flex aspect-[63/88] w-12 items-center justify-center rounded-md border-2 border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none\"" }],
   },
 ];
 

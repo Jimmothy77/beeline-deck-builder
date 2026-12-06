@@ -208,7 +208,7 @@ describe("Color and Black and White decks (SxF-style print sets)", () => {
     const plain = (id: string, name: string) => ({ id: `face-${id}`, name, defaultArt: art(id, name), alternates: [] });
     const cards: DeckCard[] = [
       { id: "card-m1", name: "Akroma", role: "main", defaultQty: 1, faces: [plain("m1", "Akroma")] },
-      { id: "card-m2", name: "Specimen // Laboratory", role: "main", defaultQty: 1, faces: [plain("m2", "Specimen"), twoTone("m2-b", "Laboratory")] },
+      { id: "card-m2", name: "Specimen // Laboratory", role: "main", defaultQty: 1, faces: [{ ...plain("m2", "Specimen"), alternates: [art("m2-alt", "Specimen alt")] }, twoTone("m2-b", "Laboratory")] },
       { id: "card-t1", name: "Token - Ring // Tempts", role: "token", defaultQty: 0, faces: [plain("t1", "Token - Ring"), twoTone("t1-b", "Tempts")] },
       { id: "card-t2", name: "Token - Gold", role: "token", defaultQty: 0, faces: [twoTone("t2", "Token - Gold")] },
     ];
@@ -221,9 +221,10 @@ describe("Color and Black and White decks (SxF-style print sets)", () => {
     render(toned());
     click(toneButton("Black and White"));
     expect(drafts.at(-1)!.tone).toBe("bw");
-    const add = [...desktopPane().querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent?.trim() === "Add another art" && item.closest("li")?.textContent?.includes("Specimen"))!;
-    click(add);
-    expect(rowOf("card-m2").pairs.map((pair) => pair.back)).toEqual(["art-m2-b-w", "art-m2-b-w"]);
+    // v0.1.41: the + slot opens the art picker; the picked art is a new line on the back face file in the tone.
+    click(desktopPane().querySelector<HTMLButtonElement>('button[data-add-art][aria-label="Add another art of Specimen // Laboratory"]')!);
+    click([...dialog()!.querySelectorAll<HTMLButtonElement>("ul button")].find((item) => item.querySelector("span")?.textContent === "Specimen alt")!);
+    expect(rowOf("card-m2").pairs.map((pair) => [pair.art, pair.back])).toEqual([["art-m2", "art-m2-b-w"], ["art-m2-alt", "art-m2-b-w"]]);
     click(document.querySelector('button[aria-label="More copies of Token - Ring // Tempts art 1"]')!);
     expect(rowOf("card-t1").pairs).toEqual([{ art: "art-t1", qty: 1, back: "art-t1-b-w" }]);
   });

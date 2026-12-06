@@ -9,7 +9,7 @@ import type { DeckCard } from "@/lib/types";
 /**
  * Desktop side tile for a long Extras or Tokens list: one card's art, a count,
  * and a button that opens every card in an overlay with the usual - / + and
- * Add another art controls. The overlay is a Radix dialog: role=dialog,
+ * + slot (add another art) controls. The overlay is a Radix dialog: role=dialog,
  * aria-modal, labelled by its title, focus moves in and is trapped, Escape /
  * the X / a click outside close it, focus returns to the button, and the page
  * behind it does not scroll.
