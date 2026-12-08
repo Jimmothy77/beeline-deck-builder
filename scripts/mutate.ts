@@ -30,6 +30,36 @@ type Mutation = {
 const mutations: Mutation[] = [
   // ---- v0.1.43 ----
   {
+    name: "v43-anchored pair ignores the art number",
+    file: "src/lib/foil-maps.ts",
+    test: "anchored pair rule keeps art numbers",
+    edits: [{ from: "                return artNumber === maskNumber;", to: "                return true;" }],
+  },
+  {
+    name: "v43-anchored pair rule off",
+    file: "src/lib/foil-maps.ts",
+    test: "anchored pair rule",
+    edits: [{ from: "          if (candidates.size === 1) anchored.set(art, [...candidates][0]!);", to: "          if (false && candidates.size === 1) anchored.set(art, [...candidates][0]!);" }],
+  },
+  {
+    name: "v43-anchored pair ignores a second unclaimed opposite mask",
+    file: "src/lib/foil-maps.ts",
+    test: "two unclaimed opposite-face masks",
+    edits: [{ from: "              if (opposite.length === 1) candidates.add(opposite[0]!);", to: "              if (opposite.length >= 1) candidates.add(opposite[0]!);" }],
+  },
+  {
+    name: "v43-anchored pair ignores the mask group",
+    file: "src/lib/foil-maps.ts",
+    test: "opposite-face mask in another group",
+    edits: [{ from: "if (!(mask.group === anchor.group && parts?.[1] === mine[1]", to: "if (!(parts?.[1] === mine[1]" }],
+  },
+  {
+    name: "v43-anchored pair ignores the pair number",
+    file: "src/lib/foil-maps.ts",
+    test: "different pair number",
+    edits: [{ from: "anchorFace[1] !== mine[1] || anchorFace[2] === mine[2]", to: "anchorFace[2] === mine[2]" }],
+  },
+  {
     name: "v43-token share of a claimed Copy map off",
     file: "src/lib/foil-maps.ts",
     test: "Persona: the Tokens 'Token 1' gets the 'Token - Copy 1' map",

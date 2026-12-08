@@ -386,6 +386,49 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
       const mask = pickLoose(candidates, groupOf(card), hasTokenPrefix(key), false);
       if (mask) picked.set(art, mask);
     });
+    // v0.1.43 anchored pair rule. A titled numbered print ("1_2_Token - The Ring Tempts You") whose other face on the
+    // same card ("1_1_Token - The Ring") has a mask takes the opposite face of that mask's pair, when the mask's pair
+    // has exactly one unclaimed opposite-face mask in the same group ("1_2_Token - The Ring"). "Has a mask" means the
+    // other face's result after every earlier pass, so the anchor may itself be a last-resort pick ("Token - The Ring"
+    // and the mask "1_1_The Ring" agree only loosely). Unclaimed means no print took the mask by name and no
+    // last-resort pick proposed it. Nothing is guessed when there are two candidates.
+    const proposedIds = new Set([...proposed.values()].map((mask) => mask.id));
+    const facePrefix = (key: string) => /^(\d+)_([12]) /.exec(key);
+    const anchored = new Map<ArtFile, FoilMask>();
+    for (const card of edition.cards) {
+      if (card.faces.length < 2) continue;
+      card.faces.forEach((face, index) => {
+        for (const art of [face.defaultArt, ...face.alternates]) {
+          if (!art || byName.get(art) || picked.get(art)) continue;
+          const mine = facePrefix(maskKey(art.name));
+          if (!mine || numberedMaskOf(face.name) !== null || numberedMaskOf(art.name) !== null) continue;
+          const candidates = new Set<FoilMask>();
+          card.faces.forEach((other, otherIndex) => {
+            if (otherIndex === index) return;
+            for (const otherArt of [other.defaultArt, ...other.alternates]) {
+              if (!otherArt) continue;
+              const anchor = byName.get(otherArt) ?? picked.get(otherArt);
+              const anchorFace = anchor ? facePrefix(keyOfMask(anchor)) : null;
+              // The anchor mask must be the other face of the same pair: same pair number, the other side.
+              if (!anchor || !anchorFace || anchorFace[1] !== mine[1] || anchorFace[2] === mine[2]) continue;
+              const opposite = masks.filter((mask) => {
+                const parts = facePrefix(keyOfMask(mask));
+                if (!(mask.group === anchor.group && parts?.[1] === mine[1] && parts?.[2] === mine[2] && !claimed.has(mask.id) && !proposedIds.has(mask.id))) return false;
+                // The art numbers must agree as well: "Cecil ... 3" never takes the "Cecil ... 1" mask of its pair.
+                const [, artNumber] = spacedWordsAndNumber(looseWords(maskKey(art.name)));
+                const [, maskNumber] = spacedWordsAndNumber(looseWords(keyOfMask(mask)));
+                return artNumber === maskNumber;
+              });
+              if (opposite.length === 1) candidates.add(opposite[0]!);
+            }
+          });
+          if (candidates.size === 1) anchored.set(art, [...candidates][0]!);
+        }
+      });
+    }
+    const anchorWants = new Map<string, number>();
+    for (const mask of anchored.values()) anchorWants.set(mask.id, (anchorWants.get(mask.id) ?? 0) + 1);
+    for (const [art, mask] of anchored) if (anchorWants.get(mask.id) === 1) picked.set(art, mask);
     const cards = edition.cards.map((card) => {
       const faces = card.faces.map((face) => {
         const withMask = (art: ArtFile): ArtFile => {

@@ -70,9 +70,9 @@ describe("Persona 5 (Mochisona) foil maps", () => {
     ]);
     expect(maskOf(edition, "Flip 1", 0)).toBe("1_1_Terra, Magical Adept.png");
     expect(maskOf(edition, "Token - The Ring // Token - The Ring Tempts You", 0)).toBe("1_1_The Ring.png");
-    // v0.1.43: the numbered-pair prefix only counts before a comma subtitle, so "The Ring Tempts You" no longer takes
-    // the mask "1_2_Token - The Ring" (that mask's own front, "1_1_The Ring", is taken by name).
-    expect(maskOf(edition, "Token - The Ring // Token - The Ring Tempts You", 1)).toBeUndefined();
+    // v0.1.43: the prefix rule needs a comma subtitle, but the anchored pair rule gives the back its map: its front
+    // "1_1_Token - The Ring" has the mask "1_1_The Ring", whose pair has one unclaimed back mask in Tokens.
+    expect(maskOf(edition, "Token - The Ring // Token - The Ring Tempts You", 1)).toBe("1_2_Token - The Ring.png");
   });
 
   it("never pairs a Flip with a mask that another print file already took by name", () => {
@@ -274,7 +274,7 @@ describe("numbered-pair fallback needs the names to agree (r3)", () => {
     expect(run([card3], [{ name: "1_1_Cecil, Dark Knight (Lost Lace) 2.png" }])).toEqual([[[undefined, undefined], [undefined]]]);
   });
 
-  it("v0.1.43: a word-boundary prefix no longer pairs unless a comma subtitle follows: '1_2_Token - The Ring Tempts You' takes nothing", () => {
+  it("v0.1.43: an un-anchored prefix still fails: without the front mask '1_1_The Ring', '1_2_Token - The Ring Tempts You' takes nothing", () => {
     expect(run([card("Ring", "token", ["1_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You.pdf"])], [{ name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[[undefined], [undefined]]]);
   });
 
@@ -347,5 +347,81 @@ describe("v0.1.43: Persona Copy tokens and the comma-subtitle prefix", () => {
     expect(pair("Goblin", "Goblin Guide")).toBeUndefined();
     expect(pair("Angel", "Angel of Mercy")).toBeUndefined();
     expect(pair("Jace, the Mind Sculptor", "Jace")).toBe("1_1_Jace.png");
+  });
+});
+
+describe("v0.1.43: anchored pair rule for titled numbered prints", () => {
+  type Spec = { name: string; group?: FoilMask["group"]; depth?: number };
+  const pool = (specs: Spec[]): FoilMask[] => specs.map((spec, i) => ({ id: `am${i}`, name: spec.name, group: spec.group ?? "main", depth: spec.depth ?? 0 }));
+  const run = (cards: DeckCard[], specs: Spec[]) => {
+    const list = pool(specs);
+    const edition: Edition = { id: "pf", name: "Partial Foil", printType: "partial_foil", backs: [], notes: [], cards };
+    const out = attachFoilMaps([edition], list)[0]!;
+    return out.cards.map((item) => item.faces.map((face) => [face.defaultArt, ...face.alternates].map((a) => list.find((mask) => mask.id === a?.maskId)?.name)));
+  };
+  const ring = (role: DeckCard["role"] = "token") => card("Ring", role, ["1_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You.pdf"]);
+  const ringMasks: Spec[] = [{ name: "1_1_The Ring.png", group: "tokens" }, { name: "1_2_Token - The Ring.png", group: "tokens" }];
+
+  it("Persona: the front '1_1_Token - The Ring' has the mask '1_1_The Ring', so the back '1_2_Token - The Ring Tempts You' takes '1_2_Token - The Ring'", () => {
+    expect(run([ring()], ringMasks)).toEqual([[["1_1_The Ring.png"], ["1_2_Token - The Ring.png"]]]);
+  });
+
+  it("Persona with Flip 1: the Flip keeps its Terra masks and the Ring back still gets its map", () => {
+    expect(run([ring(), card("Flip 1", "main", ["Flip 1.pdf"], ["Flip 1.pdf"])], [...ringMasks, { name: "1_1_Terra, Magical Adept.png" }, { name: "1_2_Esper Terra.png" }])).toEqual([
+      [["1_1_The Ring.png"], ["1_2_Token - The Ring.png"]],
+      [["1_1_Terra, Magical Adept.png"], ["1_2_Esper Terra.png"]],
+    ]);
+  });
+
+  it("an un-anchored prefix still fails: the front has no mask, so the back takes nothing", () => {
+    expect(run([ring()], [{ name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[[undefined], [undefined]]]);
+  });
+
+  it("two unclaimed opposite-face masks in the anchor's group: nothing is guessed", () => {
+    expect(run([ring()], [...ringMasks, { name: "1_2_Other Thing.png", group: "tokens" }])).toEqual([[["1_1_The Ring.png"], [undefined]]]);
+  });
+
+  it("an opposite-face mask in another group does not make the pair ambiguous", () => {
+    expect(run([ring()], [...ringMasks, { name: "1_2_Other Thing.png", group: "main" }])).toEqual([[["1_1_The Ring.png"], ["1_2_Token - The Ring.png"]]]);
+  });
+
+  it("the opposite-face mask is already taken by name by another print: the back does not share it", () => {
+    expect(run([ring(), card("Other", "token", ["1_2_Token - The Ring.pdf"])], ringMasks)).toEqual([
+      [["1_1_The Ring.png"], [undefined]],
+      [["1_2_Token - The Ring.png"]],
+    ]);
+  });
+
+  it("Sol / Sol Ring, Goblin / Goblin Guide, Kraken / Terra: the other face anchors nothing, so no match", () => {
+    const two = (name: string, back: string) => card(name, "main", [`1_1_${name}.pdf`], [`1_2_${back}.pdf`]);
+    expect(run([two("Sol", "Sol back")], [{ name: "1_1_Sol Ring.png" }])).toEqual([[[undefined], [undefined]]]);
+    expect(run([two("Goblin", "Goblin back")], [{ name: "1_1_Goblin Guide.png" }])).toEqual([[[undefined], [undefined]]]);
+    expect(run([two("Kraken", "Kraken back")], [{ name: "1_1_Terra, Magical Adept.png" }, { name: "1_2_Esper Terra.png" }])).toEqual([[[undefined], [undefined]]]);
+  });
+
+  it("a different pair number does not anchor: front mask 2_1_ and back print 1_2_", () => {
+    expect(run([card("Ring", "token", ["2_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You.pdf"])], [{ name: "2_1_The Ring.png", group: "tokens" }, { name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[["2_1_The Ring.png"], [undefined]]]);
+  });
+});
+
+describe("v0.1.43: anchored pair rule keeps art numbers", () => {
+  type Spec = { name: string; group?: FoilMask["group"]; depth?: number };
+  const pool = (specs: Spec[]): FoilMask[] => specs.map((spec, i) => ({ id: `km${i}`, name: spec.name, group: spec.group ?? "main", depth: spec.depth ?? 0 }));
+  it("Silksong: the front art 'Cecil ... 3' does not take the 'Cecil ... 1' mask through its back face's anchor", () => {
+    const cecil: DeckCard = {
+      id: "c-cecil",
+      name: "Cecil",
+      role: "main",
+      defaultQty: 1,
+      faces: [
+        { id: "f1", name: "Cecil", defaultArt: art("1_1_Cecil, Dark Knight (Lost Lace).pdf", "k-a"), alternates: [art("1_1_Cecil, Dark Knight (Lost Lace) 2.pdf", "k-b"), art("1_1_Cecil, Dark Knight (Lost Lace) 3.pdf", "k-c")] },
+        { id: "f2", name: "Cecil back", defaultArt: art("1_2_Cecil, Redeemed Paladin (Lace).pdf", "k-d"), alternates: [art("1_2_Cecil, Redeemed Paladin (Lace) 2.pdf", "k-e")] },
+      ],
+    };
+    const list = pool([{ name: "1_1_Cecil, Dark Knight (Lost Lace).png" }, { name: "1_1_Cecil, Dark Knight (Lost Lace) 1.png" }, { name: "1_1_Cecil, Dark Knight (Lost Lace) 2.png" }, { name: "1_2_Cecil, Redeemed Paladin (Lace).png" }, { name: "1_2_Cecil, Redeemed Paladin (Lace) 2.png" }]);
+    const edition: Edition = { id: "pf", name: "Partial Foil", printType: "partial_foil", backs: [], notes: [], cards: [cecil] };
+    const out = attachFoilMaps([edition], list)[0]!;
+    const names = out.cards[0]!.faces.map((f) => [f.defaultArt, ...f.alternates].map((a) => list.find((m) => m.id === a?.maskId)?.name));
+    expect(names).toEqual([["1_1_Cecil, Dark Knight (Lost Lace).png", "1_1_Cecil, Dark Knight (Lost Lace) 2.png", undefined], ["1_2_Cecil, Redeemed Paladin (Lace).png", "1_2_Cecil, Redeemed Paladin (Lace) 2.png"]]);
   });
 });
