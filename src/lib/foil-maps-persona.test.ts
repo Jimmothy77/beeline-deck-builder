@@ -70,7 +70,9 @@ describe("Persona 5 (Mochisona) foil maps", () => {
     ]);
     expect(maskOf(edition, "Flip 1", 0)).toBe("1_1_Terra, Magical Adept.png");
     expect(maskOf(edition, "Token - The Ring // Token - The Ring Tempts You", 0)).toBe("1_1_The Ring.png");
-    expect(maskOf(edition, "Token - The Ring // Token - The Ring Tempts You", 1)).toBe("1_2_Token - The Ring.png");
+    // v0.1.43: the numbered-pair prefix only counts before a comma subtitle, so "The Ring Tempts You" no longer takes
+    // the mask "1_2_Token - The Ring" (that mask's own front, "1_1_The Ring", is taken by name).
+    expect(maskOf(edition, "Token - The Ring // Token - The Ring Tempts You", 1)).toBeUndefined();
   });
 
   it("never pairs a Flip with a mask that another print file already took by name", () => {
@@ -272,8 +274,8 @@ describe("numbered-pair fallback needs the names to agree (r3)", () => {
     expect(run([card3], [{ name: "1_1_Cecil, Dark Knight (Lost Lace) 2.png" }])).toEqual([[[undefined, undefined], [undefined]]]);
   });
 
-  it("a word-boundary prefix still pairs: '1_2_Token - The Ring Tempts You' takes '1_2_Token - The Ring'", () => {
-    expect(run([card("Ring", "token", ["1_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You.pdf"])], [{ name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[[undefined], ["1_2_Token - The Ring.png"]]]);
+  it("v0.1.43: a word-boundary prefix no longer pairs unless a comma subtitle follows: '1_2_Token - The Ring Tempts You' takes nothing", () => {
+    expect(run([card("Ring", "token", ["1_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You.pdf"])], [{ name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[[undefined], [undefined]]]);
   });
 
   it("a prefix that is not on a word boundary does not pair: 'Smaug' does not take 'Smauggish'", () => {
@@ -282,5 +284,68 @@ describe("numbered-pair fallback needs the names to agree (r3)", () => {
 
   it("untitled Flip prints still pair by number and face", () => {
     expect(run([card("Flip 1", "main", ["Flip 1.pdf"], ["Flip 1.pdf"])], [{ name: "1_1_Terra, Magical Adept.png" }, { name: "1_2_Esper Terra.png" }])).toEqual([[["1_1_Terra, Magical Adept.png"], ["1_2_Esper Terra.png"]]]);
+  });
+});
+
+describe("v0.1.43: Persona Copy tokens and the comma-subtitle prefix", () => {
+  type Spec = { name: string; group?: FoilMask["group"]; depth?: number };
+  const pool = (specs: Spec[]): FoilMask[] => specs.map((spec, i) => ({ id: `vm${i}`, name: spec.name, group: spec.group ?? "main", depth: spec.depth ?? 0 }));
+  const run = (cards: DeckCard[], specs: Spec[]) => {
+    const list = pool(specs);
+    const edition: Edition = { id: "pf", name: "Partial Foil", printType: "partial_foil", backs: [], notes: [], cards };
+    const out = attachFoilMaps([edition], list)[0]!;
+    return out.cards.map((item) => [item.name, item.faces.map((face) => [face.defaultArt, ...face.alternates].map((a) => list.find((mask) => mask.id === a?.maskId)?.name))] as const);
+  };
+  const flat = (cards: DeckCard[], specs: Spec[]) => run(cards, specs).map(([name, faces]) => [name, faces.flat()] as const);
+  const copyMaps = (from = 1, to = 10): Spec[] => Array.from({ length: to - from + 1 }, (_, i) => ({ name: `Token - Copy ${from + i}.png`, group: "tokens" as const }));
+
+  it("Persona: the Tokens 'Token 1' gets the 'Token - Copy 1' map even though the Extras print 'Token - Copy 1' took it by exact name", () => {
+    expect(
+      flat([card("Token 1", "token", ["Token 1.pdf"]), card("Token - Copy 1", "extra", ["Token - Copy 1.pdf"])], [{ name: "Token - Copy 1.png", group: "tokens" }]),
+    ).toEqual([
+      ["Token 1", ["Token - Copy 1.png"]],
+      ["Token - Copy 1", ["Token - Copy 1.png"]],
+    ]);
+  });
+
+  it("Persona: Tokens 1-10 all get their Copy map while the Extras 'Token - Copy N' prints keep theirs; 11-16 have no map", () => {
+    const tokens = Array.from({ length: 16 }, (_, i) => card(`Token ${i + 1}`, "token", [`Token ${i + 1}.pdf`]));
+    const extras = Array.from({ length: 10 }, (_, i) => card(`Token - Copy ${i + 1}`, "extra", [`Token - Copy ${i + 1}.pdf`]));
+    const result = flat([...tokens, ...extras], copyMaps());
+    const got = Object.fromEntries(result.map(([name, masks]) => [name, masks[0]]));
+    for (let n = 1; n <= 10; n += 1) {
+      expect(got[`Token ${n}`], `Token ${n}`).toBe(`Token - Copy ${n}.png`);
+      expect(got[`Token - Copy ${n}`], `Extras ${n}`).toBe(`Token - Copy ${n}.png`);
+    }
+    for (let n = 11; n <= 16; n += 1) expect(got[`Token ${n}`], `Token ${n}`).toBeUndefined();
+  });
+
+  it("without an Extras print the earlier loose fallback still gives Token 3 its map", () => {
+    expect(flat([card("Token 3", "token", ["Token 3.pdf"])], copyMaps())).toEqual([["Token 3", ["Token - Copy 3.png"]]]);
+  });
+
+  it("sharing is only for a token card named 'Token N': a main-deck or extras card 'Token 1' does not share, and 'Token 1' does not take 'Token - Copy 2'", () => {
+    expect(flat([card("Token 1", "extra", ["Token 1.pdf"]), card("Token - Copy 1", "extra", ["Token - Copy 1.pdf"])], [{ name: "Token - Copy 1.png", group: "tokens" }])[0]).toEqual(["Token 1", [undefined]]);
+    expect(flat([card("Token 1", "token", ["Token 1.pdf"]), card("Token - Copy 2", "extra", ["Token - Copy 2.pdf"])], [{ name: "Token - Copy 2.png", group: "tokens" }])[0]).toEqual(["Token 1", [undefined]]);
+    // The mask sits in Extras, so the Tokens-only cross-group limit does not stop it: only the token-card rule does.
+    expect(flat([card("Token 1", "extra", ["Token 1.pdf"]), card("Token - Copy 1", "extra", ["Token - Copy 1.pdf"])], [{ name: "Token - Copy 1.png", group: "extras" }])[0]).toEqual(["Token 1", [undefined]]);
+  });
+
+  it("sharing never guesses between two claimed Copy maps", () => {
+    expect(
+      flat(
+        [card("Token 1", "token", ["Token 1.pdf"]), card("Token - Copy 1", "extra", ["Token - Copy 1.pdf"]), card("Copies", "token", ["Token Copy 1.pdf"])],
+        [{ name: "Token - Copy 1.png", group: "tokens" }, { name: "Token Copy 1.png", group: "tokens" }],
+      )[0],
+    ).toEqual(["Token 1", [undefined]]);
+  });
+
+  it("comma subtitle: 'Sol, the Ring-bearer' style prefix pairs, plain word prefixes do not (Sol / Sol Ring, Goblin / Goblin Guide, Angel / Angel of Mercy)", () => {
+    const pair = (artName: string, maskName: string) =>
+      flat([card("P", "main", [`1_1_${artName}.pdf`], [`1_2_${artName} back.pdf`])], [{ name: `1_1_${maskName}.png` }])[0]![1][0];
+    expect(pair("Sol", "Sol Ring")).toBeUndefined();
+    expect(pair("Goblin", "Goblin Guide")).toBeUndefined();
+    expect(pair("Angel", "Angel of Mercy")).toBeUndefined();
+    expect(pair("Jace, the Mind Sculptor", "Jace")).toBe("1_1_Jace.png");
   });
 });

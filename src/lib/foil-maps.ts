@@ -106,7 +106,10 @@ function looseKey(key: string): string {
   return rest.replace(/[^\p{L}\p{N}()|]+/gu, "");
 }
 
-/** looseKey with the word breaks kept (single spaces), for the word-boundary prefix test. */
+/**
+ * looseKey with the word breaks kept (single spaces), for the word-boundary prefix test. A comma is kept as
+ * ", " so a comma subtitle can be told from more words: "Sol, Ring" stays "sol, ring", "Sol Ring" is "sol ring".
+ */
 function looseWords(key: string): string {
   let rest = key.replace(/^\d+_[12] /, "");
   const token = /^token\b[\s\-\u2013:'_]*/.exec(rest);
@@ -115,7 +118,7 @@ function looseWords(key: string): string {
     rest = rest.replace(/^copy\b(?:[\s\-\u2013:'_]+(?=\d)|\s*(?=\(|$))/, "");
   }
   rest = rest.replace(/[\s\-\u2013:_']+copy\b\s*(?:\d+|\(\s*\d+\s*\))?\s*$/, "");
-  return rest.replace(/[^\p{L}\p{N}()|]+/gu, " ").trim();
+  return rest.replace(/,/g, " , ").replace(/[^\p{L}\p{N}()|,]+/gu, " ").replace(/\s+,/g, ",").replace(/,/g, ", ").replace(/\s+/g, " ").trim();
 }
 
 /** Split a spaced loose name into its words and its trailing art number: "forest 3" -> ["forest", "3"]. */
@@ -134,7 +137,9 @@ function pairNamesAgree(a: string, b: string): boolean {
   const [bWords, bArt] = spacedWordsAndNumber(b);
   if (aArt && bArt && aArt !== bArt) return false;
   if (!aWords || !bWords) return false;
-  return aWords === bWords || bWords.startsWith(`${aWords} `) || aWords.startsWith(`${bWords} `);
+  if (aWords === bWords) return true;
+  // A prefix only counts when what follows it is a comma subtitle: "Sol" is not "Sol Ring", "Angel" is not "Angel of Mercy".
+  return bWords.startsWith(`${aWords},`) || aWords.startsWith(`${bWords},`);
 }
 
 /**
@@ -367,6 +372,20 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
     for (const mask of proposed.values()) wants.set(mask.id, (wants.get(mask.id) ?? 0) + 1);
     const picked = new Map<ArtFile, FoilMask>();
     for (const [art, mask] of proposed) if (wants.get(mask.id) === 1) picked.set(art, mask);
+    // v0.1.43: a token print "Token N" and the Extras print "Token - Copy N" are the same Copy token. When the Extras
+    // print took the "Token - Copy N" mask by its exact name, that mask left the free pool and "Token N" stayed unmapped.
+    // A token card "Token N" may share a mask that exact-name prints already use, when the loose names are equal (the
+    // Copy marker stripped, the same number). Only masks claimed by name qualify, only for a token card, and only when
+    // exactly one such mask is left standing (group and folder depth as in the other fallbacks).
+    eachArt((card, _face, _index, art) => {
+      if (card.role !== "token" || byName.get(art) || picked.get(art)) return;
+      const key = maskKey(art.name);
+      if (partsOf(key).face || !/^token \d+$/.test(key.replace(/\.[a-z0-9]+$/i, "").trim())) return;
+      const loose = looseKey(key);
+      const candidates = masks.filter((mask) => claimed.has(mask.id) && !free.includes(mask) && partsOf(keyOfMask(mask)).face === partsOf(key).face && looseKey(keyOfMask(mask)) === loose);
+      const mask = pickLoose(candidates, groupOf(card), hasTokenPrefix(key), false);
+      if (mask) picked.set(art, mask);
+    });
     const cards = edition.cards.map((card) => {
       const faces = card.faces.map((face) => {
         const withMask = (art: ArtFile): ArtFile => {

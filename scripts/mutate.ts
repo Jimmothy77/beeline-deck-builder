@@ -28,6 +28,25 @@ type Mutation = {
 };
 
 const mutations: Mutation[] = [
+  // ---- v0.1.43 ----
+  {
+    name: "v43-token share of a claimed Copy map off",
+    file: "src/lib/foil-maps.ts",
+    test: "Persona: the Tokens 'Token 1' gets the 'Token - Copy 1' map",
+    edits: [{ from: "const candidates = masks.filter((mask) => claimed.has(mask.id)", to: "const candidates = masks.filter((mask) => false && claimed.has(mask.id)" }],
+  },
+  {
+    name: "v43-token share ignores the card role",
+    file: "src/lib/foil-maps.ts",
+    test: "sharing is only for a token card",
+    edits: [{ from: "if (card.role !== \"token\" || byName.get(art) || picked.get(art)) return;", to: "if (byName.get(art) || picked.get(art)) return;" }],
+  },
+  {
+    name: "v43-comma prefix allows any word prefix",
+    file: "src/lib/foil-maps.ts",
+    test: "comma subtitle",
+    edits: [{ from: "return bWords.startsWith(`${aWords},`) || aWords.startsWith(`${bWords},`);", to: "return bWords.startsWith(`${aWords} `) || aWords.startsWith(`${bWords} `) || bWords.startsWith(`${aWords},`) || aWords.startsWith(`${bWords},`);" }],
+  },
   {
     name: "v42-numbered-pair fallback ignores the name",
     file: "src/lib/foil-maps.ts",
