@@ -114,7 +114,7 @@ describe("Persona 5 (Mochisona) foil maps", () => {
     expect(maskOf(edition, "Crystal Skull")).toBe("Crystall Skull.png");
   });
 
-  it("matches suffix variants (' 1', ' 2', ' 3') and a one-letter typo: every Persona main-deck print gets a map", () => {
+  it("matches suffix variants (' 1', ' 2', ' 3') and a one-letter typo: every Persona main-deck print but Forest 3 gets a map", () => {
     const edition = attach(
       PERSONA_MAIN_PRINTS.map((file) => {
         const name = file.replace(/\.png$/, "");
@@ -122,15 +122,16 @@ describe("Persona 5 (Mochisona) foil maps", () => {
       }),
     );
     const unmatched = edition.cards.filter((item) => !item.faces[0]!.defaultArt?.maskId).map((item) => item.name);
-    expect(unmatched).toEqual([]);
+    // Forest 3 is the one miss: the leftover pass that paired it with "Forest 2" was dropped (it cannot tell a
+    // renumbered art from an art whose own map was removed).
+    expect(unmatched).toEqual(["Forest 3"]);
     expect(maskOf(edition, "Assassn_s Trophy")).toBe("Assassin_s Trophy.png");
     expect(maskOf(edition, "Hall of Heliod_s Generosity 1")).toBe("Hall of Heliod_s Generosity.png");
     expect(maskOf(edition, "Steam Vents 1")).toBe("Steam Vents.png");
     expect(maskOf(edition, "Replenish 2")).toBe("Replenish 2.png");
     expect(maskOf(edition, "Zur, Eternal Schemer")).toBe("Zur, Eternal Schemer.png");
-    // Forest 1 has its map by name; the lone unused Forest map ("Forest 2") goes to the lone unmatched "Forest 3".
     expect(maskOf(edition, "Forest 1")).toBe("Forest 1.png");
-    expect(maskOf(edition, "Forest 3")).toBe("Forest 2.png");
+    expect(maskOf(edition, "Forest 3")).toBeUndefined();
   });
 
   it("does not guess when more than one art is left over: Kraken 3 and Kraken 4 take nothing, and Kraken 1 never takes Kraken 2's map", () => {
@@ -138,5 +139,103 @@ describe("Persona 5 (Mochisona) foil maps", () => {
     expect(maskOf(edition, "Kraken")).toBe("Token - Kraken 1.png");
     expect(maskOf(edition, "K3")).toBeUndefined();
     expect(maskOf(edition, "K4")).toBeUndefined();
+  });
+});
+
+describe("foil map fallbacks: safety (v0.1.42 review)", () => {
+  type Spec = { name: string; group?: FoilMask["group"]; depth?: number };
+  const pool = (specs: Spec[]): FoilMask[] => specs.map((spec, i) => ({ id: `rm${i}`, name: spec.name, group: spec.group ?? "main", depth: spec.depth ?? 0 }));
+  /** Runs the match with the given masks and returns, per card name and face, the mask name it got. */
+  const run = (cards: DeckCard[], specs: Spec[]) => {
+    const list = pool(specs);
+    const edition: Edition = { id: "pf", name: "Partial Foil", printType: "partial_foil", backs: [], notes: [], cards };
+    const out = attachFoilMaps([edition], list)[0]!;
+    const name = (id: string | undefined) => list.find((mask) => mask.id === id)?.name;
+    return out.cards.map((item) => item.faces.map((face) => name(face.defaultArt?.maskId)));
+  };
+  const one = (cards: DeckCard[], specs: Spec[]) => run(cards, specs).map((faces) => faces[0]);
+
+  it("M1: one free mask wanted by two arts through the fallbacks goes to neither (Lightning Bolt and Lightning Boll, both one typo from the mask)", () => {
+    const specs: Spec[] = [{ name: "Token - Lightning Bolt.png", group: "tokens" }];
+    expect(one([card("Lightning Bolt", "token", ["Lightning Bolt.pdf"]), card("Lightning Boll", "token", ["Lightning Boll.pdf"])], specs)).toEqual([undefined, undefined]);
+    expect(one([card("Lightning Bolt", "token", ["Lightning Bolt.pdf"])], specs)).toEqual(["Token - Lightning Bolt.png"]);
+  });
+
+  it("M1: Plains 2 and Plains 3 both take Plains 1 through the older by-card name match, which is unchanged (see report)", () => {
+    expect(one([card("Plains", "main", ["Plains 2.pdf"]), card("Plains B", "main", ["Plains 3.pdf"])], [{ name: "Plains 1.png" }])).toEqual(["Plains 1.png", "Plains 1.png"]);
+  });
+
+  it("M1: Smaug and Token - Smaug: the exact-name art keeps the mask, the loose one gets nothing", () => {
+    expect(
+      one([card("Smaug", "token", ["Smaug.pdf"]), card("Token - Smaug", "token", ["Token - Smaug.pdf"])], [{ name: "Token - Smaug.png", group: "tokens" }]),
+    ).toEqual([undefined, "Token - Smaug.png"]);
+  });
+
+  it("M1: two Flip cards of the same number do not share its masks", () => {
+    const specs = [{ name: "1_1_Terra, Magical Adept.png" }, { name: "1_2_Esper Terra.png" }];
+    const result = run([card("Flip 1", "main", ["Flip 1.pdf"], ["Flip 1.pdf"]), card("Flip 1 again", "main", ["Flip 1.pdf"], ["Flip 1.pdf"])], specs);
+    expect(result).toEqual([[undefined, undefined], [undefined, undefined]]);
+  });
+
+  it("L3: 'Copy' is only a marker in 'Token - Copy N' or a trailing ' - Copy'; 'Copy Artifact' never takes 'Artifact'", () => {
+    expect(one([card("Copy Artifact", "main", ["Copy Artifact.pdf"])], [{ name: "Artifact.png" }])).toEqual([undefined]);
+    expect(one([card("Artifact", "main", ["Artifact.pdf"])], [{ name: "Copy Artifact.png" }])).toEqual([undefined]);
+    expect(one([card("Token 3", "token", ["Token 3.pdf"])], [{ name: "Token - Copy 3.png", group: "tokens" }])).toEqual(["Token - Copy 3.png"]);
+    expect(one([card("Treasure Demon", "token", ["Treasure Demon.pdf"])], [{ name: "Treasure Demon - Copy.png", group: "tokens" }])).toEqual(["Treasure Demon - Copy.png"]);
+  });
+
+  it("L4: the typo rule never turns a plural or a distinct similar name into a match", () => {
+    expect(one([card("Angel Wings", "main", ["Angel Wings.pdf"])], [{ name: "Angel Wing.png" }])).toEqual([undefined]);
+    expect(one([card("Angel Wing", "main", ["Angel Wing.pdf"])], [{ name: "Angel Wings.png" }])).toEqual([undefined]);
+    expect(one([card("Treasure Hunters", "main", ["Treasure Hunters.pdf"])], [{ name: "Treasure Hunter.png" }])).toEqual([undefined]);
+    expect(one([card("Lightning Bolt", "main", ["Lightning Bolt.pdf"])], [{ name: "Lightning Boll.png" }])).toEqual(["Lightning Boll.png"]);
+    expect(one([card("Crystal Skull", "extra", ["Crystal Skull.pdf"])], [{ name: "Crystall Skull.png", group: "tokens" }])).toEqual(["Crystall Skull.png"]);
+  });
+
+  it("L4: a near name under 8 letters takes nothing (the length floor)", () => {
+    expect(one([card("Sol Ring", "main", ["Sol Ring.pdf"])], [{ name: "Sol Rang.png" }])).toEqual([undefined]);
+    expect(one([card("Opt", "main", ["Opt.pdf"])], [{ name: "Ope.png" }])).toEqual([undefined]);
+  });
+
+  it("L4: the typo rule needs the same art number", () => {
+    expect(one([card("Lightning Bolt", "main", ["Lightning Bolt 2.pdf"])], [{ name: "Lightning Boll 3.png" }])).toEqual([undefined]);
+    expect(one([card("Lightning Bolt", "main", ["Lightning Bolt 2.pdf"])], [{ name: "Lightning Boll 2.png" }])).toEqual(["Lightning Boll 2.png"]);
+  });
+
+  it("L4: an art with an ambiguous loose match is not settled by a typo", () => {
+    // "Deflecting Swat" loosely matches both token masks "DeflectingSwat" and "Token - Deflecting Swat" (ambiguous);
+    // "Deflecting Swot" is one typo away but must not be used.
+    const specs: Spec[] = [{ name: "DeflectingSwat.png", group: "tokens" }, { name: "Token - Deflecting Swat.png", group: "tokens" }, { name: "Deflecting Swot.png", group: "tokens" }];
+    expect(one([card("Deflecting Swat", "token", ["Deflecting Swat.pdf"])], specs)).toEqual([undefined]);
+  });
+
+  it("L2: cross-group fallbacks are only into Tokens: Smaug takes the token mask, a token never takes a main or extras mask", () => {
+    expect(one([card("Smaug", "main", ["Smaug.pdf"])], [{ name: "Token - Smaug.png", group: "tokens" }])).toEqual(["Token - Smaug.png"]);
+    expect(one([card("Token - Treasure", "token", ["Token - Treasure.pdf"])], [{ name: "TreasureX.png", group: "main" }])).toEqual([undefined]);
+    expect(one([card("Treasure Demon", "token", ["Token - Treasure Demon.pdf"])], [{ name: "TreasureDemon.png", group: "extras" }])).toEqual([undefined]);
+    expect(one([card("Treasure Demon", "token", ["Token - Treasure Demon.pdf"])], [{ name: "TreasureDemon.png", group: "tokens" }])).toEqual(["TreasureDemon.png"]);
+  });
+
+  it("L2: a cross-group pick still needs a single unclaimed candidate", () => {
+    expect(one([card("Smaug", "main", ["Smaug.pdf"])], [{ name: "Token - Smaug.png", group: "tokens", depth: 0 }, { name: "Smaug - Copy.png", group: "tokens", depth: 0 }])).toEqual([undefined]);
+    // Claimed by name by another art: not in the pool.
+    expect(one([card("Smaug", "main", ["Smaug.pdf"]), card("Owner", "token", ["Token - Smaug.pdf"])], [{ name: "Token - Smaug.png", group: "tokens" }])).toEqual([undefined, "Token - Smaug.png"]);
+  });
+
+  it("loose face filter: a front of a numbered pair never takes the back's mask by loose key, and the reverse", () => {
+    const front = card("Ring", "token", ["1_1_Ring.pdf"]);
+    const back = card("Ring back", "token", ["1_2_Ring.pdf"]);
+    expect(one([front], [{ name: "1_2_Token - Ring.png", group: "tokens" }])).toEqual([undefined]);
+    expect(one([back], [{ name: "1_1_Token - Ring.png", group: "tokens" }])).toEqual([undefined]);
+    expect(one([front], [{ name: "1_1_Token - Ring.png", group: "tokens" }])).toEqual(["1_1_Token - Ring.png"]);
+  });
+
+  it("Flip: the front takes the pair's front mask and the back its back mask, never the other face", () => {
+    const result = run([card("Flip 3", "main", ["Flip 3.pdf"], ["Flip 3.pdf"])], [{ name: "3_2_Back.png" }]);
+    expect(result).toEqual([[undefined, "3_2_Back.png"]]);
+  });
+
+  it("L5: the leftover rule is gone: Forest 3 does not take the unused Forest 2 map", () => {
+    expect(one([card("Forest 1", "main", ["Forest 1.pdf"]), card("Forest 3", "main", ["Forest 3.pdf"])], [{ name: "Forest 1.png" }, { name: "Forest 2.png" }])).toEqual(["Forest 1.png", undefined]);
   });
 });

@@ -81,30 +81,47 @@ export function isFoilMaskFolderName(name: string): boolean {
   return plain.includes("partialfoil") && plain.includes("map") && !plain.includes("pdf");
 }
 
+/** Whether a name (a maskKey) starts with the word "Token". */
+function hasTokenPrefix(key: string): boolean {
+  return /^token\b/.test(key.replace(/^\d+_[12] /, ""));
+}
+
 /**
  * The loose key the last-resort match uses (v0.1.42): the card's words with the face prefix, a leading
- * "Token" (and the dash after it), the word "Copy", the case and every space and punctuation mark
+ * "Token" (and the dash after it), a "Copy" marker, the case and every space and punctuation mark
  * dropped, the art number kept. "Token - Copy 3" and "Token 3" both give "3"; "Token - Smaug" and
  * "Smaug" both give "smaug"; "DeflectingSwat" and "Deflecting Swat" agree. Parenthesised variants stay,
  * so two variants of one card never share a key. Empty for a name that is only "Token".
+ * "Copy" is a marker only as "Token - Copy N" (right after the Token word) or as a trailing " - Copy"
+ * (with an optional number or "(n)"): "Copy Artifact" keeps its "copy".
  */
 function looseKey(key: string): string {
-  const rest = key.replace(/^\d+_[12] /, "");
-  const words = rest
-    .replace(/^token\b[\s\-\u2013:'_]*/, "")
-    .replace(/\bcopy\b/g, " ")
-    .replace(/[^\p{L}\p{N}()|]+/gu, "");
-  return words;
+  let rest = key.replace(/^\d+_[12] /, "");
+  const token = /^token\b[\s\-\u2013:'_]*/.exec(rest);
+  if (token) {
+    rest = rest.slice(token[0].length);
+    rest = rest.replace(/^copy\b(?:[\s\-\u2013:'_]+(?=\d)|\s*(?=\(|$))/, "");
+  }
+  rest = rest.replace(/[\s\-\u2013:_']+copy\b\s*(?:\d+|\(\s*\d+\s*\))?\s*$/, "");
+  return rest.replace(/[^\p{L}\p{N}()|]+/gu, "");
 }
 
-/** Whether two strings differ by one inserted, deleted or changed letter (a typo in a file name). */
-function oneEditApart(a: string, b: string): boolean {
-  if (a === b) return true;
+/**
+ * Whether two words differ by one typo: one letter changed, or one letter added or removed, but never a
+ * letter added or removed at the very end ("Angel Wings" and "Angel Wing", "Treasure Hunters" and
+ * "Treasure Hunter" are different cards, not a typo).
+ */
+function typoApart(a: string, b: string): boolean {
+  if (a === b) return false;
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
   if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
-  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  const [longer, shorter] = a.length > b.length ? [a, b] : [b, a];
+  if (longer.slice(i + 1) !== shorter.slice(i)) return false;
+  if (i < shorter.length) return true;
+  // At the very end: a trailing "s" (plural) is never a typo; a doubled last letter ("Crystal" / "Crystall") is.
+  return longer[i] !== "s" && i > 0 && shorter[i - 1] === longer[i];
 }
 
 /** A loose key split into its words and its trailing art number: "kraken1" -> ["kraken", "1"]. */
@@ -191,11 +208,16 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
   /**
    * Last-resort picks (v0.1.42), only among masks no print file claimed by name. Inside the pool the card's own
    * group wins; the shallowest folder wins a tie ("Copies" over "Copies/Full Art"); and when two masks are still
-   * equal nothing is guessed. `ownOnly` never reaches into another group (a token's back never takes a card's mask).
+   * equal nothing is guessed.
+   *
+   * Groups: a card only reaches into another group when that group is Tokens (its masks sit in the map folder's
+   * Tokens folder): "Smaug" takes the token mask "Token - Smaug". A token never takes a main or extras mask
+   * ("Token - Treasure" never takes "Treasure"), and nothing crosses between main and extras.
    */
-  const pickLoose = (list: FoilMask[], group: FoilMask["group"], ownOnly: boolean): FoilMask | undefined => {
+  const pickLoose = (list: FoilMask[], group: FoilMask["group"], artHasToken: boolean, ownOnly: boolean): FoilMask | undefined => {
     const own = list.filter((mask) => mask.group === group);
-    const pool = own.length || ownOnly ? own : list;
+    let pool = own;
+    if (!own.length && !ownOnly && group !== "tokens" && !artHasToken) pool = list.filter((mask) => mask.group === "tokens");
     if (!pool.length) return undefined;
     const shallow = Math.min(...pool.map((mask) => mask.depth ?? 0));
     const best = pool.filter((mask) => (mask.depth ?? 0) === shallow);
@@ -212,36 +234,36 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
   const looseMask = (card: DeckCard, faceName: string, index: number, art: ArtFile, group: FoilMask["group"], free: FoilMask[]): FoilMask | undefined => {
     const key = maskKey(art.name);
     const parts = partsOf(key);
+    const artHasToken = hasTokenPrefix(key);
     // "Flip 2" and its back have no card title: pair number 2 is the 2_1_ and 2_2_ masks.
     const number = card.faces.length > 1 ? (numberedMaskOf(faceName) ?? numberedMaskOf(art.name)) : null;
     if (number !== null) {
       const prefix = `${number}_${index + 1} `;
-      const found = pickLoose(free.filter((mask) => keyOfMask(mask).startsWith(prefix)), group, true);
+      const found = pickLoose(free.filter((mask) => keyOfMask(mask).startsWith(prefix)), group, artHasToken, true);
       if (found) return found;
     }
     // "Token 3" and the mask "Token - Copy 3", "Smaug" and "Token - Smaug", "DeflectingSwat" and "Deflecting Swat".
     const loose = looseKey(key);
     if (loose) {
-      const found = pickLoose(
-        free.filter((mask) => {
-          const other = keyOfMask(mask);
-          return partsOf(other).face === parts.face && looseKey(other) === loose;
-        }),
-        group,
-        false,
-      );
+      const looseMatches = free.filter((mask) => {
+        const other = keyOfMask(mask);
+        return partsOf(other).face === parts.face && looseKey(other) === loose;
+      });
+      const found = pickLoose(looseMatches, group, artHasToken, false);
       if (found) return found;
-      // One typo apart ("Assassn_s Trophy" and "Assassin_s Trophy"): long names only, the same art number, one mask.
-      const [name, art] = wordsAndNumber(loose);
-      if (name.length >= 8) {
+      // One typo apart ("Assassn_s Trophy" and "Assassin_s Trophy"): long names only, the same art number, one mask,
+      // and only when the art has no loose match at all (an ambiguous loose match is not settled by a typo).
+      const [name, artNumber] = wordsAndNumber(loose);
+      if (!looseMatches.length && name.length >= 8) {
         const near = pickLoose(
           free.filter((mask) => {
             const other = keyOfMask(mask);
             if (partsOf(other).face !== parts.face) return false;
             const [otherName, otherArt] = wordsAndNumber(looseKey(other));
-            return otherArt === art && oneEditApart(name, otherName);
+            return otherArt === artNumber && typoApart(name, otherName);
           }),
           group,
+          artHasToken,
           false,
         );
         if (near) return near;
@@ -249,7 +271,7 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
     }
     // A face of a numbered pair whose title is spelled differently ("Token - The Ring Tempts You" and the mask
     // "1_2_Token - The Ring"): the one free mask of its own group with the same pair number and face.
-    if (parts.face) return pickLoose(free.filter((mask) => partsOf(keyOfMask(mask)).face === parts.face), group, true);
+    if (parts.face) return pickLoose(free.filter((mask) => partsOf(keyOfMask(mask)).face === parts.face), group, artHasToken, true);
     return undefined;
   };
   return editions.map((edition) => {
@@ -292,33 +314,18 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
       if (mask) claimed.add(mask.id);
     });
     const free = masks.filter((mask) => !claimed.has(mask.id));
-    const picked = new Map<ArtFile, FoilMask | undefined>();
+    // Every unmatched art proposes the mask its rules would give it, from the same pool; then a mask that more than one
+    // art proposes goes to none of them (no guessing), so a free mask is never given to two arts.
+    const proposed = new Map<ArtFile, FoilMask>();
     eachArt((card, face, index, art) => {
-      if (!byName.get(art)) picked.set(art, looseMask(card, face.name, index, art, groupOf(card), free));
+      if (byName.get(art)) return;
+      const mask = looseMask(card, face.name, index, art, groupOf(card), free);
+      if (mask) proposed.set(art, mask);
     });
-    // Leftovers: when a card name has exactly one print file and exactly one mask still unused (the art folder
-    // says "Forest 3", the map folder "Forest 2"), they are the same art.
-    const usedNow = new Set([...claimed, ...[...picked.values()].filter((mask): mask is FoilMask => Boolean(mask)).map((mask) => mask.id)]);
-    const leftoverArts = new Map<string, ArtFile[]>();
-    eachArt((_card, _face, _index, art) => {
-      if (byName.get(art) || picked.get(art)) return;
-      const parts = partsOf(maskKey(art.name));
-      if (!parts.base || !parts.art) return;
-      const key = `${parts.face}${parts.base}|${parts.variant ?? ""}`;
-      leftoverArts.set(key, [...(leftoverArts.get(key) ?? []), art]);
-    });
-    const leftoverMasks = new Map<string, FoilMask[]>();
-    for (const mask of masks) {
-      if (usedNow.has(mask.id)) continue;
-      const parts = partsOf(keyOfMask(mask));
-      if (!parts.base || !parts.art) continue;
-      const key = `${parts.face}${parts.base}|${parts.variant ?? ""}`;
-      leftoverMasks.set(key, [...(leftoverMasks.get(key) ?? []), mask]);
-    }
-    for (const [key, list] of leftoverArts) {
-      const maskList = leftoverMasks.get(key);
-      if (list.length === 1 && maskList?.length === 1) picked.set(list[0]!, maskList[0]);
-    }
+    const wants = new Map<string, number>();
+    for (const mask of proposed.values()) wants.set(mask.id, (wants.get(mask.id) ?? 0) + 1);
+    const picked = new Map<ArtFile, FoilMask>();
+    for (const [art, mask] of proposed) if (wants.get(mask.id) === 1) picked.set(art, mask);
     const cards = edition.cards.map((card) => {
       const faces = card.faces.map((face) => {
         const withMask = (art: ArtFile): ArtFile => {

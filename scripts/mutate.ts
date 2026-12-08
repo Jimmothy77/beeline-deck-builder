@@ -28,6 +28,55 @@ type Mutation = {
 };
 
 const mutations: Mutation[] = [
+  // ---- v0.1.42: foil map fallbacks (diff check review) ----
+  {
+    name: "v42-typo length floor 8 -> 4",
+    file: "src/lib/foil-maps.ts",
+    test: "near name under 8 letters",
+    edits: [{ from: "name.length >= 8", to: "name.length >= 4" }],
+  },
+  {
+    name: "v42-a contested fallback mask goes to every art",
+    file: "src/lib/foil-maps.ts",
+    test: "one free mask wanted by two arts through the fallbacks",
+    edits: [{ from: "if (wants.get(mask.id) === 1) picked.set(art, mask);", to: "if (wants.get(mask.id)! >= 1) picked.set(art, mask);" }],
+  },
+  {
+    name: "v42-typo ignores the art number",
+    file: "src/lib/foil-maps.ts",
+    test: "typo rule needs the same art number",
+    edits: [{ from: "return otherArt === artNumber && typoApart(name, otherName);", to: "return typoApart(name, otherName);" }],
+  },
+  {
+    name: "v42-loose key ignores the face",
+    file: "src/lib/foil-maps.ts",
+    test: "loose face filter",
+    edits: [{ from: "return partsOf(other).face === parts.face && looseKey(other) === loose;", to: "return looseKey(other) === loose;" }],
+  },
+  {
+    name: "v42-typo settles an ambiguous loose match",
+    file: "src/lib/foil-maps.ts",
+    test: "ambiguous loose match is not settled by a typo",
+    edits: [{ from: "if (!looseMatches.length && name.length >= 8) {", to: "if (name.length >= 8) {" }],
+  },
+  {
+    name: "v42-typo allows a trailing s",
+    file: "src/lib/foil-maps.ts",
+    test: "never turns a plural",
+    edits: [{ from: "return longer[i] !== \"s\" && i > 0 && shorter[i - 1] === longer[i];", to: "return true;" }],
+  },
+  {
+    name: "v42-cross-group fallback from tokens into main",
+    file: "src/lib/foil-maps.ts",
+    test: "cross-group fallbacks are only into Tokens",
+    edits: [{ from: "if (!own.length && !ownOnly && group !== \"tokens\" && !artHasToken) pool = list.filter((mask) => mask.group === \"tokens\");", to: "if (!own.length && !ownOnly) pool = list;" }],
+  },
+  {
+    name: "v42-copy stripped anywhere",
+    file: "src/lib/foil-maps.ts",
+    test: "'Copy' is only a marker",
+    edits: [{ from: "  rest = rest.replace(/[\\s\\-\\u2013:_']+copy\\b\\s*(?:\\d+|\\(\\s*\\d+\\s*\\))?\\s*$/, \"\");", to: "  rest = rest.replace(/\\bcopy\\b/g, \" \");" }],
+  },
   {
     name: "p-copyCount negatives",
     file: "src/lib/selection.ts",
