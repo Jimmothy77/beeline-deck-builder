@@ -239,3 +239,48 @@ describe("foil map fallbacks: safety (v0.1.42 review)", () => {
     expect(one([card("Forest 1", "main", ["Forest 1.pdf"]), card("Forest 3", "main", ["Forest 3.pdf"])], [{ name: "Forest 1.png" }, { name: "Forest 2.png" }])).toEqual(["Forest 1.png", undefined]);
   });
 });
+
+describe("numbered-pair fallback needs the names to agree (r3)", () => {
+  type Spec = { name: string; group?: FoilMask["group"]; depth?: number };
+  const pool = (specs: Spec[]): FoilMask[] => specs.map((spec, i) => ({ id: `nm${i}`, name: spec.name, group: spec.group ?? "main", depth: spec.depth ?? 0 }));
+  const run = (cards: DeckCard[], specs: Spec[]) => {
+    const list = pool(specs);
+    const edition: Edition = { id: "pf", name: "Partial Foil", printType: "partial_foil", backs: [], notes: [], cards };
+    const out = attachFoilMaps([edition], list)[0]!;
+    return out.cards.map((item) => item.faces.map((face) => [face.defaultArt, ...face.alternates].map((a) => list.find((mask) => mask.id === a?.maskId)?.name)));
+  };
+
+  it("'1_1_Kraken' does not take the '1_1_Terra' mask", () => {
+    expect(run([card("Kraken", "main", ["1_1_Kraken.pdf"], ["1_2_Kraken back.pdf"])], [{ name: "1_1_Terra, Magical Adept.png" }])).toEqual([[[undefined], [undefined]]]);
+  });
+
+  it("'2_2_Token - Goblin' does not take the '2_2_Angel' mask", () => {
+    expect(run([card("Goblin", "token", ["2_1_Token - Goblin.pdf"], ["2_2_Token - Goblin.pdf"])], [{ name: "2_2_Angel.png", group: "tokens" }])).toEqual([[[undefined], [undefined]]]);
+  });
+
+  it("Silksong: 'Cecil ... 3' does not take the 'Cecil ... 2' mask when the face has another art (so the older by-card match is off and only the numbered-pair fallback could pair them)", () => {
+    const card3: DeckCard = {
+      id: "c-cecil",
+      name: "Cecil",
+      role: "main",
+      defaultQty: 1,
+      faces: [
+        { id: "f1", name: "Cecil", defaultArt: art("1_1_Cecil, Dark Knight (Lost Lace) 3.pdf", "cecil-a"), alternates: [art("1_1_Other Card.pdf", "cecil-b")] },
+        { id: "f2", name: "Cecil back", defaultArt: art("1_2_Cecil, Redeemed Paladin (Lace) 3.pdf", "cecil-c"), alternates: [] },
+      ],
+    };
+    expect(run([card3], [{ name: "1_1_Cecil, Dark Knight (Lost Lace) 2.png" }])).toEqual([[[undefined, undefined], [undefined]]]);
+  });
+
+  it("a word-boundary prefix still pairs: '1_2_Token - The Ring Tempts You' takes '1_2_Token - The Ring'", () => {
+    expect(run([card("Ring", "token", ["1_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You.pdf"])], [{ name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[[undefined], ["1_2_Token - The Ring.png"]]]);
+  });
+
+  it("a prefix that is not on a word boundary does not pair: 'Smaug' does not take 'Smauggish'", () => {
+    expect(run([card("S", "token", ["1_1_Smaug.pdf"], ["1_2_Smaug.pdf"])], [{ name: "1_2_Smauggish.png", group: "tokens" }])).toEqual([[[undefined], [undefined]]]);
+  });
+
+  it("untitled Flip prints still pair by number and face", () => {
+    expect(run([card("Flip 1", "main", ["Flip 1.pdf"], ["Flip 1.pdf"])], [{ name: "1_1_Terra, Magical Adept.png" }, { name: "1_2_Esper Terra.png" }])).toEqual([[["1_1_Terra, Magical Adept.png"], ["1_2_Esper Terra.png"]]]);
+  });
+});

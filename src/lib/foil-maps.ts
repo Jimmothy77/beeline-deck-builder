@@ -106,6 +106,37 @@ function looseKey(key: string): string {
   return rest.replace(/[^\p{L}\p{N}()|]+/gu, "");
 }
 
+/** looseKey with the word breaks kept (single spaces), for the word-boundary prefix test. */
+function looseWords(key: string): string {
+  let rest = key.replace(/^\d+_[12] /, "");
+  const token = /^token\b[\s\-\u2013:'_]*/.exec(rest);
+  if (token) {
+    rest = rest.slice(token[0].length);
+    rest = rest.replace(/^copy\b(?:[\s\-\u2013:'_]+(?=\d)|\s*(?=\(|$))/, "");
+  }
+  rest = rest.replace(/[\s\-\u2013:_']+copy\b\s*(?:\d+|\(\s*\d+\s*\))?\s*$/, "");
+  return rest.replace(/[^\p{L}\p{N}()|]+/gu, " ").trim();
+}
+
+/** Split a spaced loose name into its words and its trailing art number: "forest 3" -> ["forest", "3"]. */
+function spacedWordsAndNumber(spaced: string): [string, string] {
+  const number = /\s(\d+)$/.exec(spaced);
+  return number ? [spaced.slice(0, number.index), String(Number(number[1]))] : [spaced, ""];
+}
+
+/**
+ * Whether two spaced loose names agree for the numbered-pair fallback: the same words, or one is a
+ * word-boundary prefix of the other ("the ring" of "the ring tempts you"), and the art numbers do not
+ * conflict (both numbered and different: "cecil ... 3" and "cecil ... 2").
+ */
+function pairNamesAgree(a: string, b: string): boolean {
+  const [aWords, aArt] = spacedWordsAndNumber(a);
+  const [bWords, bArt] = spacedWordsAndNumber(b);
+  if (aArt && bArt && aArt !== bArt) return false;
+  if (!aWords || !bWords) return false;
+  return aWords === bWords || bWords.startsWith(`${aWords} `) || aWords.startsWith(`${bWords} `);
+}
+
 /**
  * Whether two words differ by one typo: one letter changed, or one letter added or removed, but never a
  * letter added or removed at the very end ("Angel Wings" and "Angel Wing", "Treasure Hunters" and
@@ -271,7 +302,17 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
     }
     // A face of a numbered pair whose title is spelled differently ("Token - The Ring Tempts You" and the mask
     // "1_2_Token - The Ring"): the one free mask of its own group with the same pair number and face.
-    if (parts.face) return pickLoose(free.filter((mask) => partsOf(keyOfMask(mask)).face === parts.face), group, artHasToken, true);
+    // A titled print must also agree on the name (the loose names equal, or one a word-boundary prefix of the other)
+    // and must not have a conflicting art number: "1_1_Kraken" never takes "1_1_Terra", "Cecil ... 3" never "Cecil ... 2".
+    if (parts.face) {
+      const words = looseWords(key);
+      return pickLoose(
+        free.filter((mask) => partsOf(keyOfMask(mask)).face === parts.face && pairNamesAgree(words, looseWords(keyOfMask(mask)))),
+        group,
+        artHasToken,
+        true,
+      );
+    }
     return undefined;
   };
   return editions.map((edition) => {

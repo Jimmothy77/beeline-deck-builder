@@ -28,6 +28,18 @@ type Mutation = {
 };
 
 const mutations: Mutation[] = [
+  {
+    name: "v42-numbered-pair fallback ignores the name",
+    file: "src/lib/foil-maps.ts",
+    test: "numbered-pair fallback needs the names to agree",
+    edits: [{ from: "partsOf(keyOfMask(mask)).face === parts.face && pairNamesAgree(words, looseWords(keyOfMask(mask)))", to: "partsOf(keyOfMask(mask)).face === parts.face" }],
+  },
+  {
+    name: "v42-numbered-pair fallback ignores conflicting art numbers",
+    file: "src/lib/foil-maps.ts",
+    test: "Silksong: 'Cecil",
+    edits: [{ from: "  if (aArt && bArt && aArt !== bArt) return false;\n", to: "" }],
+  },
   // ---- v0.1.42: foil map fallbacks (diff check review) ----
   {
     name: "v42-typo length floor 8 -> 4",
