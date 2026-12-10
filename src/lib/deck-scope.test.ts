@@ -1,0 +1,135 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { foreignDeckFiles, identifyDeck, maskCardNames } from "./deck-scope";
+import { artIdsOf, catalogueFromTree, rescopeNamelessPacks } from "./group";
+import { freshDraft } from "./draft";
+import { selectAllCards, selectionToSlots, xmlFileName } from "./selection";
+import { buildXml, splitExportByPrintType } from "./xml";
+import { isNumberedMaskName } from "./names";
+import type { DeckCatalogue, RawNode } from "./types";
+
+const deck = (id: string): DeckCatalogue => JSON.parse(readFileSync(`public/decks/${id}.json`, "utf8")) as DeckCatalogue;
+const shipped = [deck("nier"), deck("dr-eggman"), deck("persona-5"), deck("kpdh")];
+
+const file = (id: string, name: string): RawNode => ({ id, name, folder: false });
+const folder = (id: string, name: string, children: RawNode[]): RawNode => ({ id, name, folder: true, children });
+
+const NIER_MAIN = [
+  "Buried Ruin (Forest Zone)",
+  "Chimil, the Inner Sun (The Sun and the Moon)",
+  "Darksteel Forge (Pascal's Dream)",
+  "Excalibur, Sword of Eden (Type-4O Blade)",
+  "Glaring Fleshraker (Adam and Eve)",
+  "Mystic Forge (Salvation)",
+];
+
+/** A Partial Foil edition folder that is only called "Partial Foil", the way the Ko-fi order names it. */
+function pfTree(tag: string, mains: string[], extras: string[] = [], rootName = "Partial Foil"): RawNode {
+  return folder(`${tag}-root`, rootName, [
+    folder(`${tag}-pdfmap`, "PDF Partial Foil Map", [
+      folder(`${tag}-deck`, "Full Deck + Tokens Folder", [
+        ...mains.map((name, i) => file(`${tag}-main-${i}-aaaaaaaaaa`, `${name}.pdf`)),
+        file(`${tag}-cardback-aaaaaaa`, "card back.png"),
+        folder(`${tag}-front`, "Front", [file(`${tag}-flip-front-aaaa`, "Flip 1.pdf")]),
+        folder(`${tag}-back`, "Back", [file(`${tag}-flip-back-aaaaa`, "Flip 1.pdf")]),
+      ]),
+      folder(`${tag}-extras`, "Extras", extras.map((name, i) => file(`${tag}-extra-${i}-aaaaaaaa`, `${name}.pdf`))),
+    ]),
+  ]);
+}
+
+const EGG_MAIN = ["Blitzwing, Cruel Tormentor (E-105 Zeta)", "Starscream, Power Hungry (E-101 Beta)", "Tergrid, God of Fright (Infinite)"].map(
+  (name) => name,
+);
+function eggmanNames(): string[] {
+  const names = new Set<string>();
+  for (const card of deck("dr-eggman").editions[0]!.cards) {
+    if (card.role !== "main") continue;
+    const art = card.faces[0]?.defaultArt?.name.replace(/^\d+_[12]_/, "").replace(/\.[a-z]+$/i, "");
+    if (art) names.add(art);
+    if (names.size >= 8) break;
+  }
+  return [...names];
+}
+
+describe("Partial Foil editions named only 'Partial Foil'", () => {
+  const nier = () => catalogueFromTree(pfTree("nf", NIER_MAIN, ["Arid Archway (Abandoned Factory)", "Vesuva (City Ruins)"]), "Partial Foil", shipped);
+  const eggman = () => catalogueFromTree(pfTree("ef", eggmanNames()), "Partial Foil", shipped);
+
+  it("identifies each edition's own deck from its files", () => {
+    expect(identifyDeck(nier().editions, shipped)?.id).toBe("nier");
+    expect(identifyDeck(eggman().editions, shipped)?.id).toBe("dr-eggman");
+  });
+
+  it("names no deck when the files fit none (nothing is guessed)", () => {
+    const odd = catalogueFromTree(pfTree("xf", ["Alpha (One)", "Beta (Two)", "Gamma (Three)"]), "Partial Foil", shipped);
+    expect(identifyDeck(odd.editions, shipped)).toBeNull();
+  });
+
+  it("gives a themed extra the Standard preview of the same card, not its own PDF", () => {
+    const pf = nier().editions.find((edition) => edition.printType === "partial_foil")!;
+    const arid = pf.cards.find((card) => card.name.startsWith("Arid Archway"))!;
+    const art = arid.faces[0]!.defaultArt!;
+    expect(art.id).not.toBe(art.thumbId);
+    const standard = shipped[0]!.editions[0]!.cards.find((card) => card.name === "Extra - Arid Archway")!;
+    expect(art.thumbId).toBe(standard.faces[0]!.defaultArt!.id);
+  });
+
+  it("never takes a preview from another deck's pack that has the same 'Partial Foil' name", () => {
+    const pack = { catalogue: nier() };
+    const other = { catalogue: eggman() };
+    const scoped = rescopeNamelessPacks([pack, other], shipped);
+    const flip = scoped[0]!.catalogue.editions[0]!.cards.find((card) => card.name === "Flip 1")!;
+    expect(flip.faces[0]!.defaultArt!.thumbId).toBe(flip.faces[0]!.defaultArt!.id);
+    expect(scoped[0]!.catalogue).not.toBe(pack.catalogue);
+  });
+
+  it("names the numbered mask for the card it is in each deck, and keeps every id", () => {
+    const names = (catalogue: DeckCatalogue) => {
+      const edition = catalogue.editions[0]!;
+      const flip = edition.cards.find((card) => card.name === "Flip 1")!;
+      return { edition, flip, real: maskCardNames(edition, shipped).get(flip.id) };
+    };
+    const n = names(nier());
+    expect(n.real).toEqual(["Wandering Archaic (Fio and Levania)", "Explore the Vastlands (Explore Memories)"]);
+    const e = names(eggman());
+    expect(e.real?.[0]).toMatch(/^Blitzwing, Cruel Tormentor/);
+    expect(e.real?.[1]).toMatch(/Zeta Mark II/);
+  });
+
+  it("exports NieR's own file ids with a name and query that are not 'Flip 1'", () => {
+    const catalogue = nier();
+    const edition = catalogue.editions[0]!;
+    const draft = freshDraft(catalogue, edition, "t", new Date("2026-12-10T00:00:00Z"));
+    const faceNames = maskCardNames(edition, shipped);
+    const cardback = edition.backs[0]?.id ?? "nf-cardback-aaaaaaa";
+    const slots = selectionToSlots(edition, selectAllCards(edition, draft.cards), { cardback, faceNames });
+    const flip = slots.find((slot) => slot.front.id === "nf-flip-front-aaaa")!;
+    expect(flip.front).toEqual({ id: "nf-flip-front-aaaa", name: "Wandering Archaic (Fio and Levania) [Flip 1 nf-flip-].pdf", query: "wandering archaic" });
+    expect(flip.back?.id).toBe("nf-flip-back-aaaaa");
+    expect(flip.back?.name).toBe("Explore the Vastlands (Explore Memories) [Flip 1 nf-flip-].pdf");
+    expect(flip.front.name).not.toBe(flip.back?.name);
+    const xml = splitExportByPrintType({ slots: slots.map((slot) => ({ ...slot, printType: "partial_foil" as const })), cardback, deck: "Partial Foil", pdfIds: new Set(artIdsOf(edition)) })[0]!;
+    expect(xml).not.toContain("<name>Flip 1.pdf</name>");
+    expect(xml).not.toContain("<query>flip 1</query>");
+  });
+
+  it("still tags an unresolved numbered mask with its file id, so no two decks share the name", () => {
+    expect(xmlFileName({ id: "id-flip-front-0001", name: "Flip 1.pdf" }, "Flip 1")).toBe("[Flip 1 id-flip-].pdf");
+    expect(xmlFileName({ id: "abcdefghijk", name: "Sol Ring.pdf" }, "Sol Ring")).toBe("Sol Ring.pdf");
+    expect(isNumberedMaskName("Flip 12.pdf")).toBe(true);
+    expect(isNumberedMaskName("Flip Side.pdf")).toBe(false);
+  });
+
+  it("flags a file whose themed name belongs to another shipped deck, and not an ordinary extra", () => {
+    const clean = nier().editions[0]!;
+    expect(foreignDeckFiles(clean, shipped)).toEqual([]);
+    const mixed = catalogueFromTree(pfTree("mf", [...NIER_MAIN, EGG_MAIN[0]!]), "Partial Foil", shipped).editions[0]!;
+    expect(foreignDeckFiles(mixed, shipped)).toEqual(["Blitzwing, Cruel Tormentor (E-105 Zeta).pdf"]);
+  });
+
+  it("buildXml itself is unchanged for ordinary names", () => {
+    const xml = buildXml({ slots: [{ front: { id: "abcdefghijk", name: "Sol Ring.pdf", query: "sol ring" } }], cardback: "abcdefghijk", deck: "X", printType: "standard" });
+    expect(xml).toContain("<name>Sol Ring.pdf</name>");
+  });
+});

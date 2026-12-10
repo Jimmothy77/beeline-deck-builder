@@ -163,6 +163,15 @@ export function naturalCompare(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 }
 
+/**
+ * A partial-foil print file named only by a number ("Flip 1", "Front 2", "Back 3", "Mask 1"), with or
+ * without its extension. Every deck's Partial Foil folder can have a "Flip 1.pdf", so the name says
+ * nothing about which deck the file belongs to.
+ */
+export function isNumberedMaskName(name: string): boolean {
+  return /^(?:flip|front|back|mask)\s*\d+$/i.test(stripExt(name.normalize("NFC")).trim());
+}
+
 /** MPCFill query: the card name, without the art-theme parenthesis or a variant number. */
 export function queryFor(name: string): string {
   return parsePrintName(name).cardNameKey;

@@ -1,5 +1,5 @@
 import type { ArtFile, ArtTone, CardFace, DeckCard, Edition } from "@/lib/types";
-import { queryFor } from "@/lib/names";
+import { isNumberedMaskName, queryFor, stripExt } from "@/lib/names";
 import { isTokenCard } from "@/lib/tokens";
 import type { XmlSlot } from "@/lib/xml";
 import { own } from "@/lib/own";
@@ -252,6 +252,21 @@ function combinedPairs(rows: SavedCard[]): ArtQty[] {
   return pairs;
 }
 
+/**
+ * The <name> the XML gives a print file. A numbered mask ("Flip 1.pdf") is named the same in every deck's
+ * Partial Foil folder, and a print tool that keeps files by name (or searches by it) can hand back another
+ * deck's "Flip 1". Those files get the card's own name when the catalogue knows it, and always a short
+ * piece of their file id, so two decks (or a front and a back) never share one name. The id stays the
+ * file's own. Every other file keeps its Drive name.
+ */
+export function xmlFileName(art: Pick<ArtFile, "id" | "name">, faceName: string): string {
+  if (!isNumberedMaskName(art.name)) return art.name;
+  const stem = stripExt(art.name).trim();
+  const ext = /\.[a-z0-9]{2,4}$/i.exec(art.name)?.[0] ?? "";
+  const card = isNumberedMaskName(faceName) ? "" : `${faceName.trim()} `;
+  return `${card}[${stem} ${art.id.slice(0, 8)}]${ext}`;
+}
+
 export function selectionToSlots(
   edition: Edition,
   selected: SavedCard[],
@@ -261,6 +276,11 @@ export function selectionToSlots(
     cardBacks?: Readonly<Record<string, string>>;
     /** The deck-wide back. A one-faced card whose override is this same file prints exactly as without it. */
     cardback?: string | null;
+    /**
+     * Real names for cards whose files are numbered masks ("Flip 1"), by card id: front name, then back name
+     * (see maskCardNames). They name the file in the XML and set its query; nothing else changes.
+     */
+    faceNames?: ReadonlyMap<string, readonly string[]>;
   },
 ): XmlSlot[] {
   const byId = new Map<string, ArtQty[]>();
@@ -276,9 +296,12 @@ export function selectionToSlots(
   for (const card of edition.cards) {
     const pairs = byId.get(card.id);
     if (!pairs) continue;
-    const front = card.faces[0];
-    if (!front) continue;
-    const backFace = card.faces[1];
+    const front0 = card.faces[0];
+    if (!front0) continue;
+    const real = options?.faceNames?.get(card.id);
+    const front = real?.[0] ? { ...front0, name: real[0] } : front0;
+    const back0 = card.faces[1];
+    const backFace = back0 && real?.[1] ? { ...back0, name: real[1] } : back0;
     const override = overrides.get(card.id);
     for (const pair of pairs) {
     if (pair.qty <= 0) continue;
@@ -289,7 +312,7 @@ export function selectionToSlots(
       const same = !backFace && override.kind === "cardback" && override.id === options?.cardback;
       for (let i = 0; i < Math.max(0, Math.floor(pair.qty)); i++) {
         slots.push({
-          front: { id: frontArt.id, name: frontArt.name, query: queryFor(front.name) },
+          front: { id: frontArt.id, name: xmlFileName(frontArt, front.name), query: queryFor(front.name) },
           back: same ? null : { id: override.id, name: override.name, query: override.query },
         });
       }
@@ -301,14 +324,14 @@ export function selectionToSlots(
     const copies = Math.max(0, Math.floor(pair.qty));
     for (let i = 0; i < copies; i++) {
       slots.push({
-        front: { id: frontArt.id, name: frontArt.name, query: queryFor(front.name) },
-        back: asFront || !backArt ? null : { id: backArt.id, name: backArt.name, query: queryFor(backFace!.name) },
+        front: { id: frontArt.id, name: xmlFileName(frontArt, front.name), query: queryFor(front.name) },
+        back: asFront || !backArt ? null : { id: backArt.id, name: xmlFileName(backArt, backFace!.name), query: queryFor(backFace!.name) },
       });
     }
     if (asFront && backArt) {
       for (let i = 0; i < copies; i++) {
         slots.push({
-          front: { id: backArt.id, name: backArt.name, query: queryFor(backFace!.name) },
+          front: { id: backArt.id, name: xmlFileName(backArt, backFace!.name), query: queryFor(backFace!.name) },
           back: null,
         });
       }

@@ -320,6 +320,14 @@ describe("v0.1.43: Persona Copy tokens and the comma-subtitle prefix", () => {
     for (let n = 11; n <= 16; n += 1) expect(got[`Token ${n}`], `Token ${n}`).toBeUndefined();
   });
 
+  it("v0.1.44: two token cards both named 'Token 3' do not both take the one shared Copy map", () => {
+    const cards = [card("Token 3", "token", ["Token 3.pdf"]), card("Token 3", "token", ["Token 3.pdf"]), card("Token - Copy 3", "extra", ["Token - Copy 3.pdf"])];
+    const got = flat(cards, [{ name: "Token - Copy 3.png", group: "tokens" }]);
+    expect(got[0]![1]).toEqual([undefined]);
+    expect(got[1]![1]).toEqual([undefined]);
+    expect(got[2]).toEqual(["Token - Copy 3", ["Token - Copy 3.png"]]);
+  });
+
   it("without an Extras print the earlier loose fallback still gives Token 3 its map", () => {
     expect(flat([card("Token 3", "token", ["Token 3.pdf"])], copyMaps())).toEqual([["Token 3", ["Token - Copy 3.png"]]]);
   });

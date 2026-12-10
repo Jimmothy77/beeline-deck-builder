@@ -21,6 +21,8 @@ export function CardThumb({
   const [source, setSource] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const loaded = loadedFor === (id ?? null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const held = useRef(false);
   const sources = id ? thumbSources(id) : [];
@@ -67,15 +69,19 @@ export function CardThumb({
   }
 
   const waiting = !id || failed || !slot;
+  // Until the picture has arrived, the card's name stands in for it: a request that is being retried
+  // never shows the browser's broken-image icon.
   const src = sources[Math.min(source, sources.length - 1)];
+  const showImage = !waiting && Boolean(src);
 
   return (
     <div ref={rootRef} className={cn("relative w-full", className)}>
-      {waiting || !src ? (
+      {!showImage || !loaded ? (
         <div className="flex aspect-[63/88] w-full items-center justify-center rounded-md bg-black/25 px-2 text-center text-[10px] leading-tight text-muted-foreground">
           {alt}
         </div>
-      ) : (
+      ) : null}
+      {showImage ? (
         <img
           key={`${src}:${attempt}`}
           src={src}
@@ -83,7 +89,10 @@ export function CardThumb({
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={releaseSlot}
+          onLoad={() => {
+            setLoadedFor(id ?? null);
+            releaseSlot();
+          }}
           onError={() => {
             if (attempt + 1 < THUMB_RETRIES) {
               window.setTimeout(() => setAttempt((value) => value + 1), retryDelayMs(attempt));
@@ -97,9 +106,9 @@ export function CardThumb({
             setFailed(true);
             releaseSlot();
           }}
-          className="aspect-[63/88] w-full rounded-md bg-black/20 object-cover"
+          className={loaded ? "aspect-[63/88] w-full rounded-md bg-black/20 object-cover" : "pointer-events-none absolute inset-0 h-full w-full opacity-0"}
         />
-      )}
+      ) : null}
       {tag ? (
         <span data-thumb-tag="" className="pointer-events-none absolute inset-x-1 bottom-1 rounded bg-black/75 px-1 py-0.5 text-center text-[9px] leading-tight font-medium text-white lg:text-[11px]">
           {tag}

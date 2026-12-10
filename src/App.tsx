@@ -9,8 +9,8 @@ import { treatmentsFor } from "@/data/treatments";
 import { bundledDecklistsFor, freshDraft } from "@/lib/draft";
 import { assertApiKey, parseDriveFolderId, readConfigKey, readDecklistTexts, readDriveTree } from "@/lib/drive";
 import { downloadText, publicUrl, xmlFilename } from "@/lib/download";
-import { artIdsOf, assignPartialFoilThumbs, catalogueFromTree, pdfIdsInEdition } from "@/lib/group";
-import { preferDeckName } from "@/lib/names";
+import { artIdsOf, assignPartialFoilThumbs, catalogueFromTree, pdfIdsInEdition, rescopeNamelessPacks } from "@/lib/group";
+import { isNumberedMaskName, preferDeckName } from "@/lib/names";
 import { mapLinkWarning, PartialFoilMapLinkError, purgeMapUnlocks } from "@/lib/pf-map";
 import { selectionToSlots } from "@/lib/selection";
 import {
@@ -37,6 +37,7 @@ import { rememberSplash, shouldPlaySplash, splashFor, type SplashChoice } from "
 import { rememberTourAnswer, shouldOfferTour, TOUR_IN_DECK_INTRO, TOUR_STEPS, type TourStep, type TourView } from "@/lib/tour";
 import type { DeckCatalogue, DeckIndex, Edition } from "@/lib/types";
 import { assertIdsAllowed, splitExportByPrintType } from "@/lib/xml";
+import { foreignDeckFiles, maskCardNames } from "@/lib/deck-scope";
 import { makeRestoreCode, mergeRestored, readRestoreCode, restoredMessage } from "@/lib/restore-code";
 import { countCopies } from "@/lib/selection";
 
@@ -147,7 +148,7 @@ export default function App() {
     writeLastSession(localStorage, session);
   }, [session, touring]);
 
-  const merged = useMemo(() => mergeCatalogues(shipped, unlocked), [shipped, unlocked]);
+  const merged = useMemo(() => mergeCatalogues(shipped, rescopeNamelessPacks(unlocked, shipped)), [shipped, unlocked]);
   const savedNotes = useMemo(() => {
     const notes = new Map<string, string>();
     if (loading) return notes;
@@ -215,10 +216,19 @@ export default function App() {
     try {
       const treatment = treatmentsFor(found.edition.printType).some((item) => item.name === draft.treatment) ? draft.treatment : null;
       const cardback = found.saved.cardbackId || found.edition.backs[0]?.id || "";
+      // Files from another deck: refused before anything is written. The deck is judged from the files.
+      const foreign = found.edition.printType === "partial_foil" ? foreignDeckFiles(found.edition, shipped) : [];
+      if (foreign.length) {
+        throw new Error(
+          `This edition has ${foreign.length} file(s) that belong to another deck (${foreign.slice(0, 3).join(", ")}${foreign.length > 3 ? ", …" : ""}), so nothing was exported. Unlock the deck's own Partial Foil folder.`,
+        );
+      }
+      const faceNames = found.edition.printType === "partial_foil" ? maskCardNames(found.edition, shipped) : undefined;
       const slots = selectionToSlots(found.edition, found.saved.cards, {
         printFlipBacksAsFronts: found.saved.printFlipBacksAsFronts === true,
         cardBacks: found.saved.cardBacks,
         cardback,
+        faceNames,
       });
       assertIdsAllowed(slots, cardback, artIdsOf(found.edition));
       const [xml] = splitExportByPrintType({
@@ -231,6 +241,10 @@ export default function App() {
       });
       if (!xml) throw new Error("Nothing to export yet.");
       downloadText(xmlFilename(found.saved.name, found.edition.printType, treatment, found.saved.id), xml);
+      const generic = [...new Set(slots.flatMap((slot) => [slot.front, slot.back]).filter((side) => side && isNumberedMaskName(side.query)).map((side) => side!.query))];
+      if (generic.length) {
+        setToast(`Exported. ${generic.join(", ")} ${generic.length === 1 ? "is a numbered file" : "are numbered files"} that every deck has, so the XML names ${generic.length === 1 ? "it" : "them"} with the file's id. Check ${generic.length === 1 ? "that card" : "those cards"} in the print.`);
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not export that deck.");
     }

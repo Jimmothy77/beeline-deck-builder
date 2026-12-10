@@ -21,19 +21,43 @@ const BACK_LABEL = { custom: "Chosen back", dfc: "Back face" } as const;
 
 function FlyoutImage({ id, alt }: { id: string; alt: string }) {
   const large = largeThumbSources(id);
+  const small = thumbSources(id);
   const [source, setSource] = useState(0);
+  const [smallSource, setSmallSource] = useState(0);
+  const [smallLoaded, setSmallLoaded] = useState(false);
+  const [largeLoaded, setLargeLoaded] = useState(false);
+  const largeDone = source >= large.length;
+  const smallDone = smallSource >= small.length;
+  // Drive has no thumbnail for some big PDFs. When neither size comes, the card's name stands in, so the
+  // pop-up never shows a broken-image icon over a black card.
+  const none = largeDone && (smallDone || !smallLoaded);
   return (
     <>
-      <img src={thumbSources(id)[0]} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
-      {source < large.length ? (
+      {!smallDone ? (
+        <img
+          src={small[smallSource]}
+          alt=""
+          referrerPolicy="no-referrer"
+          onLoad={() => setSmallLoaded(true)}
+          onError={() => setSmallSource((value) => value + 1)}
+          className={`absolute inset-0 h-full w-full object-cover ${smallLoaded ? "" : "opacity-0"}`}
+        />
+      ) : null}
+      {!largeDone ? (
         <img
           src={large[source]}
           alt={alt}
           referrerPolicy="no-referrer"
           decoding="async"
+          onLoad={() => setLargeLoaded(true)}
           onError={() => setSource((value) => value + 1)}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full object-cover ${largeLoaded ? "" : "opacity-0"}`}
         />
+      ) : null}
+      {none ? (
+        <div data-flyout-missing="" className="absolute inset-0 flex items-center justify-center rounded-md bg-black/70 px-3 text-center text-sm leading-tight text-white/80">
+          {alt || "No preview"}
+        </div>
       ) : null}
     </>
   );

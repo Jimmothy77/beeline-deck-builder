@@ -377,6 +377,7 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
     // A token card "Token N" may share a mask that exact-name prints already use, when the loose names are equal (the
     // Copy marker stripped, the same number). Only masks claimed by name qualify, only for a token card, and only when
     // exactly one such mask is left standing (group and folder depth as in the other fallbacks).
+    const shared = new Map<ArtFile, FoilMask>();
     eachArt((card, _face, _index, art) => {
       if (card.role !== "token" || byName.get(art) || picked.get(art)) return;
       const key = maskKey(art.name);
@@ -384,8 +385,13 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
       const loose = looseKey(key);
       const candidates = masks.filter((mask) => claimed.has(mask.id) && !free.includes(mask) && partsOf(keyOfMask(mask)).face === partsOf(key).face && looseKey(keyOfMask(mask)) === loose);
       const mask = pickLoose(candidates, groupOf(card), hasTokenPrefix(key), false);
-      if (mask) picked.set(art, mask);
+      if (mask) shared.set(art, mask);
     });
+    // v0.1.44: like every other fallback, a mask that two token cards both want goes to neither (two cards both
+    // named "Token 3" no longer both take the one shared mask).
+    const sharedWants = new Map<string, number>();
+    for (const mask of shared.values()) sharedWants.set(mask.id, (sharedWants.get(mask.id) ?? 0) + 1);
+    for (const [art, mask] of shared) if (sharedWants.get(mask.id) === 1) picked.set(art, mask);
     // v0.1.43 anchored pair rule. A titled numbered print ("1_2_Token - The Ring Tempts You") whose other face on the
     // same card ("1_1_Token - The Ring") has a mask takes the opposite face of that mask's pair, when the mask's pair
     // has exactly one unclaimed opposite-face mask in the same group ("1_2_Token - The Ring"). "Has a mask" means the

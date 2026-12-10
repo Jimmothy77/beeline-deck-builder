@@ -1,6 +1,7 @@
 import { attachFoilMaps, splitFoilMasks } from "@/lib/foil-maps";
 import {
   cleanDeckName,
+  isNumberedMaskName,
   isPrintImage,
   naturalCompare,
   normalizeKey,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/names";
 import { isDecklistFile, orderDecklists, parseDecklist } from "@/lib/decklist";
 import { pairLooseFaces } from "@/lib/faces";
+import { deckNameIsLost, identifyDeck } from "@/lib/deck-scope";
 import type {
   ArtFile,
   ArtSource,
@@ -1450,12 +1452,18 @@ function indexPreviewArt(editions: Edition[]): Map<string, string> {
   const map = new Map<string, string>();
   const put = (key: string, id: string) => {
     if (key && !map.has(key)) map.set(key, id);
+    // A Partial Foil extra is named for the card ("Arid Archway (Abandoned Factory)"), the Standard one
+    // "Extra - Arid Archway": the same card, so the paid file finds its preview.
+    const bare = /^extra (.+)$/.exec(key)?.[1];
+    if (bare && !map.has(bare)) map.set(bare, id);
   };
   for (const edition of editions) {
     for (const card of edition.cards) {
       for (const face of card.faces) {
         for (const art of [face.defaultArt, ...face.alternates]) {
           if (!art || /\.pdf$/i.test(art.name)) continue;
+          // "Flip 1" is in every deck's folder: it names no card, so it is never a preview key.
+          if (isNumberedMaskName(art.name)) continue;
           const parsed = parsePrintName(art.name);
           put(parsed.cardNameKey, art.id);
           put(parsed.key, art.id);
@@ -1485,7 +1493,11 @@ function isOwnPreview(name: string): boolean {
  * Standard art for the same card. Export ids are unchanged.
  */
 export function assignPartialFoilThumbs(catalogue: DeckCatalogue, external: DeckCatalogue[] = []): DeckCatalogue {
-  const related = external.filter((deck) => sameDeck(deck, catalogue));
+  // A deck name that says nothing ("Partial Foil") is the same name on every such pack, so it is never a
+  // reason to call two packs one deck. The deck is then the shipped one that owns this pack's files.
+  const lost = deckNameIsLost(catalogue.name);
+  const identified = lost ? identifyDeck(catalogue.editions, external.filter((deck) => !sameDeck(deck, catalogue))) : null;
+  const related = lost ? (identified ? [identified] : []) : external.filter((deck) => sameDeck(deck, catalogue));
   const deluxe = [catalogue, ...related].flatMap((deck) => deck.editions.filter(editionIsDeluxe));
   const standardEditions = [catalogue, ...related].flatMap((deck) =>
     deck.editions.filter((edition) => edition.printType === "standard" && !editionIsDeluxe(edition)),
@@ -1521,6 +1533,19 @@ export function assignPartialFoilThumbs(catalogue: DeckCatalogue, external: Deck
     }
   }
   return catalogue;
+}
+
+/**
+ * Stored unlocks whose deck name says nothing ("Partial Foil") were given previews by that name, which is
+ * the same name on every such pack. Their previews are worked out again from the files (see
+ * identifyDeck), on a copy: the stored pack is not touched and ids never change.
+ */
+export function rescopeNamelessPacks<T extends { catalogue: DeckCatalogue }>(packs: readonly T[], shipped: DeckCatalogue[]): T[] {
+  return packs.map((pack) => {
+    const { catalogue } = pack;
+    if (!deckNameIsLost(catalogue.name) || !catalogue.editions.some((edition) => edition.printType === "partial_foil")) return pack;
+    return { ...pack, catalogue: assignPartialFoilThumbs(structuredClone(catalogue), shipped) };
+  });
 }
 
 function emptyEditionError(name: string, edition: Edition): Error {
