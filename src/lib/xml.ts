@@ -3,7 +3,7 @@ import type { PrintType } from "@/lib/types";
 /** Same brackets as the Art Picker's build_xml. */
 export const BRACKETS = [18, 36, 55, 72, 90, 108, 126, 144, 162, 180, 198, 216, 234, 396, 504, 612];
 
-/** How the order is printed, written as <foilmode> so a local pipeline need not read the file name. */
+/** How the order is printed, written into the XML so a local pipeline need not read the file name. */
 export type FoilMode = "foil" | "nonfoil" | "partial";
 
 /**

@@ -2,7 +2,7 @@ import type { PrintType } from "@/lib/types";
 import type { FoilMode } from "@/lib/xml";
 
 /**
- * The foil mode an export writes as <foilmode>.
+ * The foil mode an export writes into the XML.
  *
  * "Standard" and "Ultimate/Deluxe" are BeeLine's Foil / Non-Foil editions: the free Standard edition and
  * the unlocked Deluxe edition (both printType "standard", Deluxe being a normal print). For those the
