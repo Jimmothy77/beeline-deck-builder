@@ -37,8 +37,10 @@ describe("a pasted Partial Foil edition root unlocks exactly as v0.1.37 did (v0.
       expect(now.restoreCodePlain).toBe(recorded.restoreCodePlain);
       expect(now.editions.map((edition) => edition.id)).toEqual(recorded.editions.map((edition) => edition.id));
       for (const [i, edition] of now.editions.entries()) {
-        expect(edition.xml).toBe(recorded.editions[i]!.xml);
-        expect(edition).toEqual(recorded.editions[i]);
+        // v0.1.45: a Partial Foil order writes <foil>partial</foil> where it wrote <foil>false</foil>. Nothing else in the XML changed.
+        const recordedXml = recorded.editions[i]!.xml.replace("<foil>false</foil>", recorded.editions[i]!.printType === "partial_foil" ? "<foil>partial</foil>" : "<foil>false</foil>");
+        expect(edition.xml).toBe(recordedXml);
+        expect(edition).toEqual({ ...recorded.editions[i], xml: recordedXml });
       }
     });
 

@@ -25,6 +25,8 @@ export type SavedDeck = {
   packHash?: string;
   printType: PrintType;
   treatment: string | null;
+  /** Standard / Deluxe only: the Foil or Non-foil pick the XML export needs. Absent until picked, and on decks saved before v0.1.45. */
+  foilChoice?: "foil" | "nonfoil";
   cardbackId: string | null;
   /** Partial foil only. Flip and token backs become extra fronts when true. */
   printFlipBacksAsFronts?: boolean;
@@ -995,6 +997,7 @@ function parseSavedDeck(value: unknown): SavedDeck | null {
     packHash: typeof deck.packHash === "string" && /^[0-9a-f]{12}$/.test(deck.packHash) ? deck.packHash : undefined,
     printType: deck.printType,
     treatment: typeof deck.treatment === "string" ? deck.treatment : null,
+    ...(deck.foilChoice === "foil" || deck.foilChoice === "nonfoil" ? { foilChoice: deck.foilChoice } : {}),
     cardbackId: typeof deck.cardbackId === "string" ? deck.cardbackId : null,
     printFlipBacksAsFronts: deck.printFlipBacksAsFronts === true,
     ...(typeof deck.decklistId === "string" && /^[a-z0-9-]{1,80}$/.test(deck.decklistId) ? { decklistId: deck.decklistId } : {}),

@@ -423,7 +423,9 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
                 // The art numbers must agree as well: "Cecil ... 3" never takes the "Cecil ... 1" mask of its pair.
                 const [, artNumber] = spacedWordsAndNumber(looseWords(maskKey(art.name)));
                 const [, maskNumber] = spacedWordsAndNumber(looseWords(keyOfMask(mask)));
-                return artNumber === maskNumber;
+                // v0.1.45: an unnumbered mask is accepted for a numbered art ("1_2_Token - The Ring Tempts You 3" and the
+                // mask "1_2_Token - The Ring") when it is the only candidate; a mask numbered differently still is not.
+                return artNumber === maskNumber || maskNumber === "";
               });
               if (opposite.length === 1) candidates.add(opposite[0]!);
             }

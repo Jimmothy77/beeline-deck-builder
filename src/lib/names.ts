@@ -172,7 +172,7 @@ export function isNumberedMaskName(name: string): boolean {
   return /^(?:flip|front|back|mask)\s*\d+$/i.test(stripExt(name.normalize("NFC")).trim());
 }
 
-/** MPCFill query: the card name, without the art-theme parenthesis or a variant number. */
+/** Order query: the card name, without the art-theme parenthesis or a variant number. */
 export function queryFor(name: string): string {
   return parsePrintName(name).cardNameKey;
 }

@@ -59,6 +59,7 @@ import { isTokenCard } from "@/lib/tokens";
 import { useCardLookup } from "@/lib/use-card-lookup";
 import type { CardBack, DeckCard, Edition } from "@/lib/types";
 import { assertIdsAllowed, bracketFor, splitExportByPrintType } from "@/lib/xml";
+import { FOIL_CHOICE_PROMPT, foilModeFor, isFoilChoice, needsFoilChoice } from "@/lib/foil-mode";
 
 /** Sets or clears the back printed on every copy of one card. The map is dropped when it empties, so the save looks like an older one. */
 function withCardBack(draft: SavedDeck, cardId: string, fileId: string | null): SavedDeck {
@@ -342,10 +343,12 @@ export function BuilderView({
     onToast(next === "bw" ? "Switched the option cards to Black and White." : "Switched the option cards to Color.");
   }
 
-  function openExport() {
+  const foilMode = foilModeFor(edition.printType, draft.foilChoice);
+
+  function buildXml(mode: ReturnType<typeof foilModeFor>) {
     setXml(null);
     setXmlError(null);
-    setExportOpen(true);
+    if (!mode) return;
     try {
       const cardback = draft.cardbackId || edition.backs[0]?.id || "";
       const slots = selectionToSlots(edition, draft.cards, {
@@ -360,6 +363,7 @@ export function BuilderView({
         deck: draft.deckName,
         treatment,
         foil: Boolean(treatment),
+        foilMode: mode,
         stock: "(S30) Standard Smooth",
         pdfIds: pdfIdsInEdition(edition),
       });
@@ -368,6 +372,17 @@ export function BuilderView({
     } catch (error) {
       setXmlError(error instanceof Error ? error.message : "Could not build the XML.");
     }
+  }
+
+  function openExport() {
+    setExportOpen(true);
+    buildXml(foilMode);
+  }
+
+  function chooseFoil(value: string) {
+    if (!isFoilChoice(value)) return;
+    commit({ ...draft, foilChoice: value });
+    buildXml(value);
   }
 
   const artCard = artTarget ? edition.cards.find((card) => card.id === artTarget.cardId) : undefined;
@@ -780,6 +795,28 @@ export function BuilderView({
               {treatment ? ` · ${treatment}` : " · no treatment"}. Other tools ignore the printabee block, which BeeLine keeps under that name so Leyline can read it.
             </DialogDescription>
           </DialogHeader>
+          {needsFoilChoice(edition.printType) ? (
+            <fieldset className="grid gap-2 rounded-md border border-border p-3" data-foil-choice="">
+              <legend className="px-1 text-sm font-medium">Foil or Non-foil?</legend>
+              <div className="flex flex-wrap gap-4 text-sm">
+                {(["foil", "nonfoil"] as const).map((value) => (
+                  <label key={value} className="flex items-center gap-2">
+                    <input type="radio" name="foil-choice" value={value} checked={draft.foilChoice === value} onChange={() => chooseFoil(value)} />
+                    {value === "foil" ? "Foil" : "Non-foil"}
+                  </label>
+                ))}
+              </div>
+              {!foilMode ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {FOIL_CHOICE_PROMPT}
+                </p>
+              ) : null}
+            </fieldset>
+          ) : (
+            <p className="text-sm text-muted-foreground" data-foil-partial="">
+              Partial Foil deck: the XML says partial.
+            </p>
+          )}
           {xmlError && <p className="text-sm text-destructive">{xmlError}</p>}
           {xml && (
             <>

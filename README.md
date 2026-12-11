@@ -1,6 +1,6 @@
 # BeeLine Deck Builder
 
-BeeLine (formerly Print-a-Bee) builds [MPCFill](https://mpcfill.com) print-order XML for Beespair's MTG proxy decks. It is a static site: the catalogue, the art picker, and the XML all run in the browser. There is no Python server and no backend.
+BeeLine (formerly Print-a-Bee) builds print-order XML for Beespair's MTG proxy decks. It is a static site: the catalogue, the art picker, and the XML all run in the browser. There is no Python server and no backend.
 
 Standard prints ship with the site. Deluxe and Partial Foil do not. A buyer unlocks those by pasting the Google Drive folder link from their Ko-fi order. The browser lists that folder with the Drive API and stores the result in `localStorage`. Paid file ids and folder ids are never written into this repo.
 
@@ -116,7 +116,7 @@ The search box takes plain words (all must be in the card's name, as before) and
 
 Terms are joined with "and"; `or` works inside one kind of term (types, colors, rarities). Parentheses group, nothing more. Color, type, mana value, rarity, rules text, power and toughness come from `src/data/card-lookup.ts`, a one-time cross-reference of every card name in the shipped decks against Scryfall's public API (the app never calls Scryfall; the lookup loads as its own file the first time the deck view opens). A double-faced card has both faces' colors, type lines and rules text, the front's power and toughness, and matches a type on either face. Rarity is that of the printing Scryfall returns for the name. A name Scryfall has no card for is **unmatched**, and a name several different Scryfall cards share (most tokens) is **ambiguous** and keeps only the facts they agree on. While filtering, such cards carry an "unmatched" or "ambiguous" marker; name search and the quick toggles still find them, but a filter on a fact they lack leaves them out, and the line under the box says how many were left out that way. If the card data file can't load (a dropped connection, say), the box says so with a **Try again** link and suggests reloading the page if that doesn't work (some browsers keep a failed load of the same file until the page is reloaded), and those filters are set aside rather than hiding every card: the list shows every card that matches the rest of the search.
 
-Treatments live in `src/data/treatments.ts`. Foil / Non-Foil offers the White Holo and Standard Holo finishes. Partial Foil offers only the Standard Holo finishes. Add a row to offer another one. Choosing a treatment sets `<foil>true</foil>`. Stock is `(S30) Standard Smooth`, the same default as the Art Picker.
+Treatments live in `src/data/treatments.ts`. Foil / Non-Foil offers the White Holo and Standard Holo finishes. Partial Foil offers only the Standard Holo finishes. Add a row to offer another one. Until v0.1.44, choosing a treatment set `<foil>true</foil>`; see v0.1.45 below. Stock is `(S30) Standard Smooth`, the same default as the Art Picker.
 
 ## Deck lists
 
@@ -243,6 +243,8 @@ A pack is partial foil only when an edition folder's own name says partial foil 
 
 **Deck scope, numbered-file names and missing previews (v0.1.44).** A Partial Foil edition folder is often called just "Partial Foil", so the unlock has no deck name, and every such pack shares that name. Matching "the same deck" by name then lined up different decks. Now a nameless pack is matched by its files: the one shipped deck that owns at least three of its print names, at least half of them, and at least twice what any other deck owns (`src/lib/deck-scope.ts`); otherwise no deck is guessed. That deck, and no other pack with the same name, gives the pack its Standard previews, and a Partial Foil extra named for its card ("Arid Archway (Abandoned Factory)") finds the Standard "Extra - Arid Archway" preview. Numbered files ("Flip 1", "Front 2", "Back 3", "Mask 1") name no card, so they are never a preview key. Stored packs get this on load, on a copy; nothing stored changes and no id changes. In the XML, a numbered file's `<name>` is the card's own name (from the identified deck's double-faced card N) plus `[Flip 1 <first 8 characters of its file id>]`, and its `<query>` is that card's name; without an identified deck the name is `[Flip 1 <id>].pdf`. The `<id>` is always the file's own. Two decks' "Flip 1.pdf" therefore never share a name, which a print tool that keeps or searches files by name needs. The export refuses a Partial Foil edition that holds a file whose full themed name belongs to another shipped deck and not to the deck the edition is. The thumbnail shows the card's name until its picture has loaded, and the pop-up shows the card's name instead of a broken image when Drive has no preview (Drive makes none for some PDFs over about 50 MB). Two token cards both named `Token N` no longer both take one shared Copy map.
 
+**Foil mode in the XML (v0.1.45).** `<foil>` no longer holds true/false. It holds the foil mode: `foil`, `nonfoil` or `partial`, so a local print pipeline can pick the autoscript mode without reading the file name. `partial` is written only for a deck built in the Partial Foil section. A deck built in the Foil / Non-Foil section (the free Standard edition or an unlocked Deluxe edition, which James calls Ultimate/Deluxe) needs the person to pick **Foil** or **Non-foil** in the Export XML dialog; until then no XML is shown and Download and Copy stay off. The pick is saved with the deck. Exporting a saved deck from the home page uses the saved pick, and asks for it (open the deck and use Export XML) when there is none. When an order is split by print type, each XML gets its own mode. Saved decks from before v0.1.45 have no pick, so a Standard / Deluxe one asks the first time it is exported.
+
 ## GitHub Pages
 
 Suggested repository name: `beeline-deck-builder`. The site would then live at `https://<owner>.github.io/beeline-deck-builder/`.
@@ -294,7 +296,7 @@ public/decks/<deck>.json
 scripts/build-catalogue.ts
 src/data/treatments.ts
 src/lib/group.ts          folder tree → cards
-src/lib/xml.ts            MPCFill XML
+src/lib/xml.ts            order XML
 src/lib/drive.ts          paid folder listing
 src/lib/selection.ts      quantities, All cards, Random, print set, per-card backs
 src/lib/art-source.ts     alternate tile labels (Alternate Art, Extras, Color, Black and White)

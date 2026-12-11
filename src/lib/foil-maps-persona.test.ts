@@ -433,3 +433,27 @@ describe("v0.1.43: anchored pair rule keeps art numbers", () => {
     expect(names).toEqual([["1_1_Cecil, Dark Knight (Lost Lace).png", "1_1_Cecil, Dark Knight (Lost Lace) 2.png", undefined], ["1_2_Cecil, Redeemed Paladin (Lace).png", "1_2_Cecil, Redeemed Paladin (Lace) 2.png"]]);
   });
 });
+
+describe("v0.1.45: a numbered back and an unnumbered mask (F3)", () => {
+  type Spec = { name: string; group?: FoilMask["group"]; depth?: number };
+  const pool = (specs: Spec[]): FoilMask[] => specs.map((spec, i) => ({ id: `f3-${i}`, name: spec.name, group: spec.group ?? "main", depth: spec.depth ?? 0 }));
+  const run = (cards: DeckCard[], specs: Spec[]) => {
+    const list = pool(specs);
+    const edition: Edition = { id: "pf", name: "Partial Foil", printType: "partial_foil", backs: [], notes: [], cards };
+    const out = attachFoilMaps([edition], list)[0]!;
+    return out.cards.map((item) => item.faces.map((face) => [face.defaultArt, ...face.alternates].map((a) => list.find((mask) => mask.id === a?.maskId)?.name)));
+  };
+  const ring = () => card("Ring", "token", ["1_1_Token - The Ring.pdf"], ["1_2_Token - The Ring Tempts You 3.pdf"]);
+
+  it("a back numbered 3 takes the unnumbered opposite mask of its anchored pair", () => {
+    expect(run([ring()], [{ name: "1_1_The Ring.png", group: "tokens" }, { name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[["1_1_The Ring.png"], ["1_2_Token - The Ring.png"]]]);
+  });
+
+  it("a mask numbered differently is still refused", () => {
+    expect(run([ring()], [{ name: "1_1_The Ring.png", group: "tokens" }, { name: "1_2_Token - The Ring 2.png", group: "tokens" }])).toEqual([[["1_1_The Ring.png"], [undefined]]]);
+  });
+
+  it("without the anchor nothing is guessed", () => {
+    expect(run([ring()], [{ name: "1_2_Token - The Ring.png", group: "tokens" }])).toEqual([[[undefined], [undefined]]]);
+  });
+});

@@ -1,7 +1,10 @@
 import type { PrintType } from "@/lib/types";
 
-/** Same brackets as MPC Art Picker's build_xml. */
+/** Same brackets as the Art Picker's build_xml. */
 export const BRACKETS = [18, 36, 55, 72, 90, 108, 126, 144, 162, 180, 198, 216, 234, 396, 504, 612];
+
+/** How the order is printed, written as <foilmode> so a local pipeline need not read the file name. */
+export type FoilMode = "foil" | "nonfoil" | "partial";
 
 export const DEFAULT_STOCK = "(S30) Standard Smooth";
 
@@ -16,7 +19,7 @@ export function bracketFor(count: number): number {
     if (count <= bracket) return bracket;
   }
   throw new Error(
-    `MPCFill orders max out at ${BRACKETS[BRACKETS.length - 1]} cards (this order has ${count}).`,
+    `Print orders max out at ${BRACKETS[BRACKETS.length - 1]} cards (this order has ${count}).`,
   );
 }
 
@@ -39,8 +42,12 @@ export type XmlRequest = {
   slots: XmlSlot[];
   cardback: string;
   stock?: string;
-  /** True when a holo treatment is selected. */
+  /** True when a holo treatment is selected. Used for <foil> only when no foilMode is given. */
   foil?: boolean;
+  /**
+   * Written as the text of <foil>: foil, nonfoil or partial. When not given, <foil> is true/false as before.
+   */
+  foilMode?: FoilMode;
   deck: string;
   printType: PrintType;
   /** Omitted from the XML when empty. */
@@ -88,7 +95,7 @@ function section(tag: string, items: Grouped[]): string[] {
 }
 
 /**
- * MPCFill order XML, matching Art Picker's build_xml, plus a <printabee> block
+ * Print order XML, matching Art Picker's build_xml, plus a <printabee> block
  * other tools ignore. Line endings are CRLF, the same default as the picker.
  */
 export function buildXml(req: XmlRequest): string {
@@ -112,7 +119,7 @@ export function buildXml(req: XmlRequest): string {
     `        <quantity>${qty}</quantity>`,
     `        <bracket>${bracketFor(qty)}</bracket>`,
     `        <stock>${escapeXml(req.stock || DEFAULT_STOCK)}</stock>`,
-    `        <foil>${foil}</foil>`,
+    `        <foil>${req.foilMode ?? foil}</foil>`,
     "    </details>",
     ...section("fronts", groupSide(slots, "front")),
   ];
@@ -152,6 +159,8 @@ export function splitExportByPrintType(input: {
   treatment?: string | null;
   foil?: boolean;
   stock?: string;
+  /** The mode of the standard / Deluxe order when the order is split. The partial foil order is always "partial". */
+  foilMode?: FoilMode;
 }): string[] {
   const groups = new Map<PrintType, XmlSlot[]>();
   for (const { printType, ...slot } of input.slots) {
@@ -173,6 +182,7 @@ export function splitExportByPrintType(input: {
         foil: input.foil,
         stock: input.stock,
         pdfIds: printType === "partial_foil" ? input.pdfIds : undefined,
+        foilMode: printType === "partial_foil" ? "partial" : input.foilMode,
       }),
     );
   }

@@ -37,6 +37,7 @@ import { rememberSplash, shouldPlaySplash, splashFor, type SplashChoice } from "
 import { rememberTourAnswer, shouldOfferTour, TOUR_IN_DECK_INTRO, TOUR_STEPS, type TourStep, type TourView } from "@/lib/tour";
 import type { DeckCatalogue, DeckIndex, Edition } from "@/lib/types";
 import { assertIdsAllowed, splitExportByPrintType } from "@/lib/xml";
+import { FOIL_CHOICE_PROMPT, foilModeFor } from "@/lib/foil-mode";
 import { foreignDeckFiles, maskCardNames } from "@/lib/deck-scope";
 import { makeRestoreCode, mergeRestored, readRestoreCode, restoredMessage } from "@/lib/restore-code";
 import { countCopies } from "@/lib/selection";
@@ -215,6 +216,9 @@ export default function App() {
     if (found.note) setToast(found.note);
     try {
       const treatment = treatmentsFor(found.edition.printType).some((item) => item.name === draft.treatment) ? draft.treatment : null;
+      // Standard / Deluxe: the person must have picked Foil or Non-foil. Partial Foil is always "partial".
+      const foilMode = foilModeFor(found.edition.printType, found.saved.foilChoice);
+      if (!foilMode) throw new Error(`${FOIL_CHOICE_PROMPT} Open the deck and use Export XML to pick one.`);
       const cardback = found.saved.cardbackId || found.edition.backs[0]?.id || "";
       // Files from another deck: refused before anything is written. The deck is judged from the files.
       const foreign = found.edition.printType === "partial_foil" ? foreignDeckFiles(found.edition, shipped) : [];
@@ -237,6 +241,7 @@ export default function App() {
         deck: found.saved.deckName,
         treatment,
         foil: Boolean(treatment),
+        foilMode,
         pdfIds: pdfIdsInEdition(found.edition),
       });
       if (!xml) throw new Error("Nothing to export yet.");

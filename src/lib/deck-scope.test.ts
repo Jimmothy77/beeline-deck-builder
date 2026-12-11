@@ -133,3 +133,60 @@ describe("Partial Foil editions named only 'Partial Foil'", () => {
     expect(xml).toContain("<name>Sol Ring.pdf</name>");
   });
 });
+
+describe("v0.1.45 boundary cases for deck ownership (F2) and mixed packs (F1)", () => {
+  const nierNames = () => {
+    const names: string[] = [];
+    for (const card of deck("nier").editions[0]!.cards) {
+      if (card.role !== "main") continue;
+      const art = card.faces[0]?.defaultArt?.name.replace(/^\d+_[12]_/, "").replace(/\.[a-z]+$/i, "");
+      if (art && /\(/.test(art) && !names.includes(art)) names.push(art);
+    }
+    return names;
+  };
+  const pf = (tag: string, names: string[]) => catalogueFromTree(pfTree(tag, names), "Partial Foil", shipped).editions[0]!;
+  const N = () => nierNames();
+  const E = () => eggmanNames();
+  const junk = (n: number) => Array.from({ length: n }, (_, i) => `Junk Card ${i} (Nowhere ${i})`);
+  const id = (names: string[], tag: string) => identifyDeck([pf(tag, names)], shipped)?.id ?? null;
+
+  it("the shipped name lists are themed and long enough", () => {
+    expect(N().length).toBeGreaterThanOrEqual(10);
+    expect(E().length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("3 shared names identify the deck, 2 do not", () => {
+    expect(id(N().slice(0, 3), "b1")).toBe("nier");
+    expect(id(N().slice(0, 2), "b2")).toBeNull();
+  });
+
+  it("exactly half the names shared identifies the deck, less than half does not", () => {
+    expect(id([...N().slice(0, 3), ...junk(3)], "b3")).toBe("nier");
+    expect(id([...N().slice(0, 3), ...junk(4)], "b4")).toBeNull();
+  });
+
+  it("exactly twice the next deck's count identifies the deck, less does not, and a tie identifies nothing", () => {
+    expect(id([...N().slice(0, 6), ...E().slice(0, 3)], "b5")).toBe("nier");
+    expect(id([...N().slice(0, 5), ...E().slice(0, 3)], "b6")).toBeNull();
+    expect(id([...N().slice(0, 3), ...E().slice(0, 3)], "b7")).toBeNull();
+  });
+
+  it("F1: a heavy mix is refused even though no deck can be identified", () => {
+    for (const [nier, egg, tag] of [[6, 4, "m1"], [5, 3, "m2"], [8, 8, "m3"], [3, 3, "m4"]] as const) {
+      const edition = pf(tag, [...N().slice(0, nier), ...E().slice(0, egg)]);
+      expect(identifyDeck([edition], shipped), tag).toBeNull();
+      expect(foreignDeckFiles(edition, shipped).length, tag).toBeGreaterThan(0);
+    }
+  });
+
+  it("F1: an unidentified pack whose themed files belong to one deck only, or to none, is not refused", () => {
+    expect(foreignDeckFiles(pf("m5", N().slice(0, 2)), shipped)).toEqual([]);
+    expect(foreignDeckFiles(pf("m6", junk(5)), shipped)).toEqual([]);
+    expect(foreignDeckFiles(pf("m7", [...N().slice(0, 3), ...junk(4)]), shipped)).toEqual([]);
+  });
+
+  it("a light mix is still refused and a clean pack is not", () => {
+    expect(foreignDeckFiles(pf("m8", [...N().slice(0, 6), ...E().slice(0, 1)]), shipped)).toEqual([`${E()[0]}.pdf`]);
+    expect(foreignDeckFiles(pf("m9", N().slice(0, 6)), shipped)).toEqual([]);
+  });
+});

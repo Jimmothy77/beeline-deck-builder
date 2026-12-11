@@ -81,7 +81,10 @@ export function identifyDeck(editions: readonly Edition[], candidates: readonly 
  */
 export function foreignDeckFiles(edition: Edition, candidates: readonly DeckCatalogue[]): string[] {
   const deck = identifyDeck([edition], candidates);
-  if (!deck) return [];
+  // A heavy mix (more than about a third of the files from another deck) leaves the deck unidentified. Then the
+  // themed files are checked against every shipped deck: files that belong to two or more different decks mean a
+  // mixed pack, and each such file is reported. Files of one deck only, or of no deck, are not.
+  if (!deck) return mixedDeckFiles(edition, candidates);
   const mine = keysOf(standardEditions(deck));
   const others = candidates.filter((item) => item !== deck).map((item) => keysOf(standardEditions(item)));
   const found = new Set<string>();
@@ -93,6 +96,20 @@ export function foreignDeckFiles(edition: Edition, candidates: readonly DeckCata
     }
   }
   return [...found];
+}
+
+function mixedDeckFiles(edition: Edition, candidates: readonly DeckCatalogue[]): string[] {
+  const decks = candidates.map((deck) => keysOf(standardEditions(deck)));
+  const found = new Map<string, number>();
+  for (const card of edition.cards) {
+    for (const art of artsOfCard(card)) {
+      const key = printKey(art);
+      if (!key || !/\(/.test(art.name)) continue;
+      const owner = decks.findIndex((keys) => keys.has(key));
+      if (owner >= 0) found.set(art.name, owner);
+    }
+  }
+  return new Set(found.values()).size >= 2 ? [...found.keys()] : [];
 }
 
 function maskNumber(name: string): number | null {
