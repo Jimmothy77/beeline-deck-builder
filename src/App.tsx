@@ -365,6 +365,12 @@ export default function App() {
             const notice = remember(mergeSaved(saved, [stamped]));
             if (notice !== false) setToast(notice ?? `Saved “${stamped.name}”.`);
           }}
+          onFoilChoice={(deckId, choice) => {
+            // Only a deck that is already saved is updated; an unsaved deck keeps the pick until it is saved.
+            const stored = saved.find((deck) => deck.id === deckId);
+            if (!stored || stored.foilChoice === choice) return;
+            remember(saved.map((deck) => (deck.id === deckId ? { ...deck, foilChoice: choice } : deck)));
+          }}
           onSaveNew={() => {
             const copy: SavedDeck = {
               ...building.draft,

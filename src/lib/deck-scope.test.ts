@@ -190,3 +190,69 @@ describe("v0.1.45 boundary cases for deck ownership (F2) and mixed packs (F1)", 
     expect(foreignDeckFiles(pf("m9", N().slice(0, 6)), shipped)).toEqual([]);
   });
 });
+
+describe("v0.1.45 r2: the three guards the review found untested (F3)", () => {
+  const nierNames2 = () => {
+    const names: string[] = [];
+    for (const card of deck("nier").editions[0]!.cards) {
+      if (card.role !== "main") continue;
+      const art = card.faces[0]?.defaultArt?.name.replace(/^\d+_[12]_/, "").replace(/\.[a-z]+$/i, "");
+      if (art && /\(/.test(art) && !names.includes(art)) names.push(art);
+    }
+    return names;
+  };
+  const pf2 = (tag: string, names: string[]) => catalogueFromTree(pfTree(tag, names), "Partial Foil", shipped).editions[0]!;
+
+  /** A copy of a shipped deck with extra Standard card names added, to build decks that share names. */
+  const withNames = (base: DeckCatalogue, id: string, names: string[]): DeckCatalogue => {
+    const copy = structuredClone(base);
+    copy.id = id;
+    copy.name = id;
+    const edition = copy.editions[0]!;
+    names.forEach((name, i) => {
+      edition.cards.push({
+        id: `${id}-added-${i}`,
+        name,
+        role: "main",
+        defaultQty: 1,
+        faces: [{ id: `${id}-added-${i}:front`, name, defaultArt: { id: `${id}-added-art-${i}`, name: `${name}.jpg`, thumbId: `${id}-added-art-${i}`, label: name }, alternates: [] }],
+      });
+    });
+    return copy;
+  };
+
+  it("mine.has: a themed name that is in this deck is not foreign, even when another deck lists it too", () => {
+    const names = nierNames2().slice(0, 6);
+    const shared = names[0]!;
+    const other = withNames(deck("dr-eggman"), "eggman-plus", [shared]);
+    const edition = pf2("g1", names);
+    expect(identifyDeck([edition], [deck("nier"), other])?.id).toBe("nier");
+    expect(foreignDeckFiles(edition, [deck("nier"), other])).toEqual([]);
+  });
+
+  it('the "(" test: a name without a theme parenthesis is never reported as another deck\'s file', () => {
+    const names = nierNames2().slice(0, 6);
+    const edition = pf2("g2", [...names, "Dr. Eggman"]);
+    expect(identifyDeck([edition], shipped)?.id).toBe("nier");
+    expect(foreignDeckFiles(edition, shipped)).toEqual([]);
+  });
+
+  it("hits.length !== 1: a Flip number that fits two different main cards of the deck names neither", () => {
+    const persona = deck("persona-5");
+    const edition = catalogueFromTree(pfTree("g3", ["Arcane Denial", "Arcane Signet", "Arid Mesa", "Birds of Paradise"]), "Partial Foil", [persona]).editions[0]!;
+    const flip = edition.cards.find((card) => card.name === "Flip 1")!;
+    // Persona has two different main cards numbered 1 (Terra and the Ring token is a token, so build a deck with two main pair-1 cards).
+    const two = structuredClone(persona);
+    const std = two.editions[0]!;
+    const first = std.cards.find((card) => card.role === "main" && card.faces.length === 2)!;
+    const twin = structuredClone(first);
+    twin.id = "twin-pair-1";
+    twin.name = `${first.name} twin`;
+    twin.faces = twin.faces.map((face, i) => ({ ...face, name: `${face.name} twin ${i}` }));
+    std.cards.push(twin);
+    const names = maskCardNames(edition, [two]);
+    expect(names.has(flip.id)).toBe(false);
+    // With only the one card, the same Flip is named.
+    expect(maskCardNames(edition, [persona]).has(flip.id)).toBe(true);
+  });
+});

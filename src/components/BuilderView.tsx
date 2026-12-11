@@ -124,6 +124,7 @@ export function BuilderView({
   onSave,
   onSaveNew,
   onToast,
+  onFoilChoice,
 }: {
   draft: SavedDeck;
   edition: Edition;
@@ -133,6 +134,8 @@ export function BuilderView({
   onSave: () => void;
   onSaveNew: () => void;
   onToast: (message: string) => void;
+  /** The Foil / Non-foil pick was made in the export dialog: store it on the saved deck at once (F2). */
+  onFoilChoice?: (deckId: string, choice: "foil" | "nonfoil") => void;
 }) {
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -382,6 +385,7 @@ export function BuilderView({
   function chooseFoil(value: string) {
     if (!isFoilChoice(value)) return;
     commit({ ...draft, foilChoice: value });
+    onFoilChoice?.(draft.id, value);
     buildXml(value);
   }
 
@@ -806,6 +810,11 @@ export function BuilderView({
                   </label>
                 ))}
               </div>
+              {foilMode === "nonfoil" && treatment ? (
+                <p role="status" data-foil-treatment-warning="" className="text-sm text-amber-600 dark:text-amber-400">
+                  Non-foil is picked, but this deck has the holo treatment “{treatment}”. The XML still says nonfoil. Pick Foil, or set Treatment to “No treatment”, if that is not what you want.
+                </p>
+              ) : null}
               {!foilMode ? (
                 <p role="alert" className="text-sm text-destructive">
                   {FOIL_CHOICE_PROMPT}

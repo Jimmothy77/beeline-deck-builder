@@ -20,9 +20,9 @@ const deluxe: Edition = { ...standard, id: "deluxe", name: "Deluxe", origin: "un
 let host: HTMLDivElement;
 let root: Root;
 
-function Harness({ ed }: { ed: Edition }) {
+function Harness({ ed, treatment }: { ed: Edition; treatment?: string }) {
   const deck: DeckCatalogue = { ...nier, editions: [ed] };
-  const [draft, setDraft] = useState(() => freshDraft(deck, ed, "draft-1", new Date("2026-12-11T00:00:00Z")));
+  const [draft, setDraft] = useState(() => ({ ...freshDraft(deck, ed, "draft-1", new Date("2026-12-11T00:00:00Z")), ...(treatment ? { treatment } : {}) }));
   return <BuilderView draft={draft} edition={ed} onChange={setDraft} onBack={() => undefined} onSave={() => undefined} onSaveNew={() => undefined} onToast={() => undefined} />;
 }
 async function settle() {
@@ -32,8 +32,8 @@ async function settle() {
     });
   }
 }
-async function render(ed: Edition) {
-  act(() => root.render(<Harness ed={ed} />));
+async function render(ed: Edition, treatment?: string) {
+  act(() => root.render(<Harness ed={ed} treatment={treatment} />));
   await settle();
 }
 async function click(element: Element) {
@@ -78,6 +78,25 @@ describe("foil mode in the export", () => {
       expect(xmlText()).not.toContain("foilmode");
     });
   }
+
+  it("Non-foil with a holo treatment shows a warning but does not block the export", async () => {
+    await render(standard, "White Holo Rainbow");
+    await click(button("Export XML"));
+    expect(dialog().querySelector("[data-foil-treatment-warning]")).toBeNull();
+    await pick(radio("nonfoil"));
+    expect(dialog().querySelector("[data-foil-treatment-warning]")?.textContent).toContain("White Holo Rainbow");
+    expect(xmlText()).toContain("<foil>nonfoil</foil>");
+    expect(download().disabled).toBe(false);
+    await pick(radio("foil"));
+    expect(dialog().querySelector("[data-foil-treatment-warning]")).toBeNull();
+  });
+
+  it("Non-foil without a treatment shows no warning", async () => {
+    await render(standard);
+    await click(button("Export XML"));
+    await pick(radio("nonfoil"));
+    expect(dialog().querySelector("[data-foil-treatment-warning]")).toBeNull();
+  });
 
   it("Partial Foil: no choice is asked and the XML says partial", async () => {
     await render(partial);

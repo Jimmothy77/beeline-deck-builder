@@ -6,6 +6,21 @@ export const BRACKETS = [18, 36, 55, 72, 90, 108, 126, 144, 162, 180, 198, 216, 
 /** How the order is printed, written as <foilmode> so a local pipeline need not read the file name. */
 export type FoilMode = "foil" | "nonfoil" | "partial";
 
+/**
+ * Where the foil mode is written. The owner has not decided yet (v0.1.45):
+ * - "details-foil": <details><foil>foil|nonfoil|partial</foil> (what v0.1.45 writes now);
+ * - "printabee-foilmode": <details><foil>true|false</foil> as before (true only for "foil"), plus
+ *   <printabee><foilmode>foil|nonfoil|partial</foilmode>.
+ * Switching is this one constant; the callers and the export UI do not change.
+ */
+export type FoilFormat = "details-foil" | "printabee-foilmode";
+export const FOIL_FORMAT: FoilFormat = "details-foil";
+
+/** The text of <foil> for a mode in the "printabee-foilmode" format: true only for foil. */
+export function legacyFoilFlag(mode: FoilMode): "true" | "false" {
+  return mode === "foil" ? "true" : "false";
+}
+
 export const DEFAULT_STOCK = "(S30) Standard Smooth";
 
 const ID_RE = /^[A-Za-z0-9_-]{10,80}$/;
@@ -94,6 +109,12 @@ function section(tag: string, items: Grouped[]): string[] {
   return lines;
 }
 
+function foilText(req: XmlRequest, foil: string): string {
+  if (!req.foilMode) return String(foil);
+  if (FOIL_FORMAT === "printabee-foilmode") return legacyFoilFlag(req.foilMode);
+  return req.foilMode;
+}
+
 /**
  * Print order XML, matching Art Picker's build_xml, plus a <printabee> block
  * other tools ignore. Line endings are CRLF, the same default as the picker.
@@ -119,7 +140,7 @@ export function buildXml(req: XmlRequest): string {
     `        <quantity>${qty}</quantity>`,
     `        <bracket>${bracketFor(qty)}</bracket>`,
     `        <stock>${escapeXml(req.stock || DEFAULT_STOCK)}</stock>`,
-    `        <foil>${req.foilMode ?? foil}</foil>`,
+    `        <foil>${foilText(req, foil)}</foil>`,
     "    </details>",
     ...section("fronts", groupSide(slots, "front")),
   ];
@@ -129,6 +150,7 @@ export function buildXml(req: XmlRequest): string {
   lines.push("    <printabee>", `        <deck>${escapeXml(req.deck)}</deck>`, `        <printType>${req.printType}</printType>`);
   const treatment = (req.treatment || "").trim();
   if (treatment) lines.push(`        <treatment>${escapeXml(treatment)}</treatment>`);
+  if (FOIL_FORMAT === "printabee-foilmode" && req.foilMode) lines.push(`        <foilmode>${req.foilMode}</foilmode>`);
   lines.push("    </printabee>", "</order>");
   return lines.join("\r\n");
 }
