@@ -71,11 +71,12 @@ describe("foil mode in the export", () => {
       expect(dialog().querySelector("textarea")).toBeNull();
       expect(download().disabled).toBe(true);
       await pick(radio("foil"));
-      expect(xmlText()).toContain("<foil>foil</foil>");
+      expect(xmlText()).toContain("<foil>true</foil>");
+      expect(xmlText()).toContain("<foilmode>foil</foilmode>");
       expect(download().disabled).toBe(false);
       await pick(radio("nonfoil"));
-      expect(xmlText()).toContain("<foil>nonfoil</foil>");
-      expect(xmlText()).not.toContain("foilmode");
+      expect(xmlText()).toContain("<foil>false</foil>");
+      expect(xmlText()).toContain("<foilmode>nonfoil</foilmode>");
     });
   }
 
@@ -85,7 +86,8 @@ describe("foil mode in the export", () => {
     expect(dialog().querySelector("[data-foil-treatment-warning]")).toBeNull();
     await pick(radio("nonfoil"));
     expect(dialog().querySelector("[data-foil-treatment-warning]")?.textContent).toContain("White Holo Rainbow");
-    expect(xmlText()).toContain("<foil>nonfoil</foil>");
+    expect(xmlText()).toContain("<foil>false</foil>");
+      expect(xmlText()).toContain("<foilmode>nonfoil</foilmode>");
     expect(download().disabled).toBe(false);
     await pick(radio("foil"));
     expect(dialog().querySelector("[data-foil-treatment-warning]")).toBeNull();
@@ -102,7 +104,8 @@ describe("foil mode in the export", () => {
     await render(partial);
     await click(button("Export XML"));
     expect(dialog().querySelector("[data-foil-choice]")).toBeNull();
-    expect(xmlText()).toContain("<foil>partial</foil>");
+    expect(xmlText()).toContain("<foil>false</foil>");
+    expect(xmlText()).toContain("<foilmode>partial</foilmode>");
     expect(download().disabled).toBe(false);
   });
 });

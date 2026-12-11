@@ -7,14 +7,14 @@ export const BRACKETS = [18, 36, 55, 72, 90, 108, 126, 144, 162, 180, 198, 216, 
 export type FoilMode = "foil" | "nonfoil" | "partial";
 
 /**
- * Where the foil mode is written. The owner has not decided yet (v0.1.45):
- * - "details-foil": <details><foil>foil|nonfoil|partial</foil> (what v0.1.45 writes now);
- * - "printabee-foilmode": <details><foil>true|false</foil> as before (true only for "foil"), plus
- *   <printabee><foilmode>foil|nonfoil|partial</foilmode>.
+ * Where the foil mode is written. Option 2 was chosen for v0.1.45 (r3):
+ * - "printabee-foilmode" (in use): <details><foil>true|false</foil> as before v0.1.45 (true only for "foil"), plus
+ *   <printabee><foilmode>foil|nonfoil|partial</foilmode>;
+ * - "details-foil": <details><foil>foil|nonfoil|partial</foil>, the earlier r1/r2 build.
  * Switching is this one constant; the callers and the export UI do not change.
  */
 export type FoilFormat = "details-foil" | "printabee-foilmode";
-export const FOIL_FORMAT: FoilFormat = "details-foil";
+export const FOIL_FORMAT: FoilFormat = "printabee-foilmode";
 
 /** The text of <foil> for a mode in the "printabee-foilmode" format: true only for foil. */
 export function legacyFoilFlag(mode: FoilMode): "true" | "false" {
@@ -60,7 +60,8 @@ export type XmlRequest = {
   /** True when a holo treatment is selected. Used for <foil> only when no foilMode is given. */
   foil?: boolean;
   /**
-   * Written as the text of <foil>: foil, nonfoil or partial. When not given, <foil> is true/false as before.
+   * The foil mode of the order: foil, nonfoil or partial. With FOIL_FORMAT "printabee-foilmode" it is written as
+   * <foilmode> in <printabee>, and <foil> is true only for "foil". When not given, <foil> is true/false as before.
    */
   foilMode?: FoilMode;
   deck: string;

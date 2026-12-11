@@ -15,11 +15,12 @@ describe("foil mode", () => {
     expect(foilModeFor("partial_foil", "foil")).toBe("partial");
   });
 
-  it("writes the mode into <foil> and adds no other tag", () => {
+  it("keeps <foil> true/false and writes the mode as <foilmode> in the printabee block", () => {
     for (const mode of ["foil", "nonfoil", "partial"] as const) {
       const xml = buildXml({ slots: [slot("aaaaaaaaaaa", "Sol Ring.jpg")], cardback: "bbbbbbbbbbb", deck: "X", printType: "standard", foilMode: mode, foil: true });
-      expect(xml).toContain(`<foil>${mode}</foil>`);
-      expect(xml).not.toContain("foilmode");
+      expect(xml).toContain(`<foil>${mode === "foil" ? "true" : "false"}</foil>`);
+      expect(xml).toContain(`<foilmode>${mode}</foilmode>`);
+      expect(xml.indexOf("<foilmode>")).toBeGreaterThan(xml.indexOf("<printabee>"));
     }
   });
 
@@ -40,8 +41,10 @@ describe("foil mode", () => {
       foilMode: "nonfoil",
     });
     expect(xmls).toHaveLength(2);
-    expect(xmls[0]).toContain("<foil>nonfoil</foil>");
-    expect(xmls[1]).toContain("<foil>partial</foil>");
+    expect(xmls[0]).toContain("<foil>false</foil>");
+    expect(xmls[0]).toContain("<foilmode>nonfoil</foilmode>");
+    expect(xmls[1]).toContain("<foil>false</foil>");
+    expect(xmls[1]).toContain("<foilmode>partial</foilmode>");
   });
 });
 

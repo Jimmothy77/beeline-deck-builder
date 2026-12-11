@@ -122,7 +122,7 @@ describe("F2: the Foil / Non-foil pick is stored as soon as it is picked", () =>
       );
       await click(xmlButton);
       expect(downloads.length).toBe(1);
-      expect(text).toContain("<foil>nonfoil</foil>");
+      expect(text).toContain("<foilmode>nonfoil</foilmode>");
     } else {
       throw new Error(`no XML button; buttons: ${buttons().map((b) => b.textContent?.trim()).join(" / ")}`);
     }
