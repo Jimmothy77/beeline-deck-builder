@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { freshDraft } from "@/lib/draft";
-import { artIdsOf, catalogueFromTree, pdfIdsInEdition, withStandardBacks } from "@/lib/group";
+import { artIdsOf, assignPartialFoilThumbs, catalogueFromTree, pdfIdsInEdition, rescopeNamelessPacks, withStandardBacks } from "@/lib/group";
 import { loadUnlocked, mergeCatalogues, packHash, resolveSavedDeck, writeUnlocked, type SavedDeck, type UnlockedPack } from "@/lib/storage";
 import type { CardBack, DeckCatalogue, Edition, RawNode } from "@/lib/types";
 import { assertIdsAllowed, buildXml, splitExportByPrintType } from "@/lib/xml";
@@ -139,12 +139,106 @@ describe("v0.1.46: Partial Foil offers the Standard edition's card backs", () =>
     expect(merged.find((item) => item.name === "Other Game")!.editions[0]!.backs.map((item) => item.id)).toEqual(["pfonlyback001"]);
   });
 
+  it("leaves a Partial Foil edition with no backs of its own empty at every join", () => {
+    const stdBacks = [back("stdback000001", "Card Back 1"), back("stdback000002", "Card Back 2"), back("stdback000003", "Card Back 3"), back("stdback000004", "Card Back 4")];
+    const fromTree = catalogueFromTree(
+      folder("silk0", "Silksong", [
+        folder("std", "1_Silksong Standard Edition", [
+          folder("full", "Full Deck", [
+            file("stdsol0000003", "Sol Ring.jpg"),
+            folder("backs", "Card Back", stdBacks.map((item) => file(item.id, `${item.name}.jpg`))),
+          ]),
+        ]),
+        folder("pf", "3_Silksong Partial Foil Edition", [
+          folder("pdf", "PDF Partial Foil Map", [folder("deck", "Full Deck", [file("pdfsolring01", "Sol Ring.pdf")])]),
+        ]),
+      ]),
+    );
+    const treePartial = fromTree.editions.find((edition) => edition.printType === "partial_foil")!;
+    expect(treePartial.backs).toEqual([]);
+    expect(freshDraft(fromTree, treePartial, "empty-back", new Date("2026-12-13T00:00:00.000Z")).cardbackId).toBeNull();
+
+    const shipped = deck("silksong", "Silksong", [standardEdition(stdBacks, [
+      { id: "std-sol", name: "Sol Ring", role: "main", defaultQty: 1, faces: [{ id: "std-sol:front", name: "Sol Ring", defaultArt: art("jpg-sol", "Sol Ring.jpg"), alternates: [] }] },
+    ])]);
+    const emptyPf = deck("silksong", "Silksong", [partialEdition([], [sol])]);
+    const thumbs = assignPartialFoilThumbs(structuredClone(emptyPf), [shipped]);
+    expect(thumbs.editions.find((edition) => edition.printType === "partial_foil")!.backs).toEqual([]);
+
+    const merged = mergeCatalogues([shipped], [emptyPf]);
+    const mergedPartial = merged.find((item) => item.id === "silksong")!.editions.find((edition) => edition.printType === "partial_foil")!;
+    expect(mergedPartial.backs).toEqual([]);
+    const saved: SavedDeck = {
+      id: "old-empty",
+      name: "Old empty",
+      deckId: "silksong",
+      deckName: "Silksong",
+      editionId: "partial-foil",
+      editionName: "Partial Foil",
+      printType: "partial_foil",
+      treatment: null,
+      cardbackId: null,
+      cards: [{ cardId: "main-sol-ring", locked: false, pairs: [{ art: "pdfsolring01", qty: 1 }] }],
+      updatedAt: "2026-11-02T00:00:00.000Z",
+    };
+    const resolved = resolveSavedDeck(saved, [], merged);
+    expect(resolved.deck.cardbackId).toBeNull();
+    expect(resolved.edition!.backs).toEqual([]);
+    expect(() =>
+      buildXml({
+        slots: [{ front: { id: "pdfsolring01", name: "Sol Ring.pdf", query: "sol ring" } }],
+        cardback: resolved.deck.cardbackId || resolved.edition!.backs[0]?.id || "",
+        deck: "Silksong",
+        printType: "partial_foil",
+        pdfIds: new Set(["pdfsolring01"]),
+      }),
+    ).toThrow(/card back/);
+
+    const names = ["Sol Ring", "Island", "Plains", "Swamp"];
+    const pfCards = names.map((name) => ({
+      id: `pf-${name}`,
+      name,
+      role: "main" as const,
+      defaultQty: 1,
+      faces: [{ id: `pf-${name}:front`, name, defaultArt: art(`pdf-${name}`, `${name}.pdf`), alternates: [] }],
+    }));
+    const stdCards = names.map((name) => ({
+      id: `std-${name}`,
+      name,
+      role: "main" as const,
+      defaultQty: 1,
+      faces: [{ id: `std-${name}:front`, name, defaultArt: art(`jpg-${name}`, `${name}.jpg`), alternates: [] }],
+    }));
+    const identified = deck("silksong", "Silksong", [standardEdition(stdBacks, stdCards)]);
+    const lost = deck("partial-foil", "Partial Foil", [partialEdition([], pfCards)]);
+    const rescoped = rescopeNamelessPacks([{ catalogue: lost }], [identified]);
+    expect(rescoped[0]!.catalogue.editions[0]!.backs).toEqual([]);
+    const withOwn = deck("partial-foil", "Partial Foil", [partialEdition([back("pfcardback001", "card back")], pfCards)]);
+    const rescopedOwn = rescopeNamelessPacks([{ catalogue: withOwn }], [identified]);
+    expect(rescopedOwn[0]!.catalogue.editions[0]!.backs.map((item) => item.id)).toEqual(["pfcardback001", "stdback000001", "stdback000002", "stdback000003", "stdback000004"]);
+  });
+
   it("borrows Persona 5's Standard backs for a P5 Partial Foil pack, and a nameless pack's by its files", () => {
     const stdBacks = [back("stdback000001", "Card Back 1"), back("stdback000002", "Card Back 2"), back("stdback000003", "Card Back 3"), back("stdback000004", "Card Back 4")];
     const persona = deck("persona-5", "Persona 5", [standardEdition(stdBacks)]);
     const p5 = deck("p5", "P5", [partialEdition([back("pfcardback001", "card back")])]);
     const byAlias = mergeCatalogues([persona], [p5]).find((item) => item.id === "p5")!;
     expect(byAlias.editions[0]!.backs.map((item) => item.id)).toEqual(["pfcardback001", "stdback000001", "stdback000002", "stdback000003", "stdback000004"]);
+    const sxf = deck("sxf", "SxF", [standardEdition(stdBacks)]);
+    const spy = deck("spy-x-family", "Spy x Family", [partialEdition([back("pfcardback001", "card back")])]);
+    expect(mergeCatalogues([sxf], [spy]).find((item) => item.id === "spy-x-family")!.editions[0]!.backs.map((item) => item.id)).toEqual([
+      "pfcardback001",
+      "stdback000001",
+      "stdback000002",
+      "stdback000003",
+      "stdback000004",
+    ]);
+
+    const collided = deck("p5", "Picnic Supplies", [partialEdition([back("ownback000001", "card back")])]);
+    const collidedSpy = deck("spy-x-family", "Spy Games", [partialEdition([back("ownback000002", "card back")])]);
+    const unrelated = mergeCatalogues([persona, sxf], [collided, collidedSpy]);
+    expect(unrelated.find((item) => item.id === "p5")!.editions[0]!.backs.map((item) => item.id)).toEqual(["ownback000001"]);
+    expect(unrelated.find((item) => item.id === "spy-x-family")!.editions[0]!.backs.map((item) => item.id)).toEqual(["ownback000002"]);
 
     const names = ["Sol Ring", "Island", "Plains", "Swamp"];
     const pfCards = names.map((name) => ({
