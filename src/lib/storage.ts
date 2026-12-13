@@ -1,6 +1,6 @@
 import type { ArtTone, CatalogueNote, DeckCard, DeckCatalogue, Decklist, DecklistEntry, Edition, PrintType } from "@/lib/types";
 import { artsOf, toneBackId, defaultBackId, type SavedCard } from "@/lib/selection";
-import { artIdsOf, claimEditionId } from "@/lib/group";
+import { artIdsOf, claimEditionId, withStandardBacks } from "@/lib/group";
 import { isKnownUnprefixedPair, pairLooseFaces } from "@/lib/faces";
 import { normalizeKey, parsePrintName, slug } from "@/lib/names";
 
@@ -917,7 +917,8 @@ export function mergeCatalogues(shipped: DeckCatalogue[], unlocked: Array<DeckCa
     }
     byKey.set(key, { ...existing, editions });
   }
-  return [...byKey.values()];
+  const merged = [...byKey.values()];
+  return merged.map((deck) => withStandardBacks(deck, merged));
 }
 
 export function editionKey(deckId: string, edition: Pick<Edition, "id" | "printType">): string {

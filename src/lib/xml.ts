@@ -158,7 +158,8 @@ export function buildXml(req: XmlRequest): string {
 
 /**
  * A partial foil XML may only contain fronts whose file is a PDF from that edition's PDF folder.
- * JPG previews and standard-edition files are refused.
+ * JPG previews and standard-edition files are refused as fronts. The cardback is a plain image:
+ * a Standard edition back is allowed, and it is not checked against the PDF list.
  */
 export function assertPartialFoilFronts(slots: XmlSlot[], pdfIds: ReadonlySet<string> | undefined): void {
   if (!pdfIds) throw new Error("A partial foil order needs the PDF file list from that edition.");

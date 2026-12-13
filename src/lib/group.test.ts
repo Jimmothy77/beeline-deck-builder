@@ -190,7 +190,9 @@ describe("paid editions stay separated", () => {
     expect(partialSol.faces[0]!.defaultArt?.thumbId).toBe("deluxesol01");
     expect(partialSol.faces[0]!.defaultArt?.thumbId).not.toBe("previewsol01");
     expect(partialSol.faces[0]!.alternates.map((art) => art.id)).toEqual(["pdfsolalt001"]);
-    expect(partial.backs.map((back) => back.id)).toEqual(["pdfcardback1"]);
+    // v0.1.46: the Partial Foil edition keeps its own back first, then the Standard edition's backs.
+    expect(partial.backs.map((back) => back.id)).toEqual(["pdfcardback1", "stdback00001"]);
+    expect(partial.backs[0]!.name).toBe("card back");
     expect(partial.cards.find((card) => card.name === "Token 1")!.faces).toHaveLength(2);
     expect(partial.cards.find((card) => card.name === "Token 1")!.role).toBe("token");
     expect(partial.cards.find((card) => card.name === "Flip 1")!.role).toBe("main");
