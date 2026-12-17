@@ -241,6 +241,29 @@ describe("importPrintOrder", () => {
     }), [pond])).toThrow(/No deck named “Not A Real Deck”/);
   });
 
+  it("keeps a Standard card back on an imported Partial Foil order", () => {
+    const partial: Edition = {
+      ...pondEdition("partial_foil"),
+      backs: [{ id: "pfcardback001", name: "card back", thumbId: "pfcardback001" }],
+    };
+    const pack: UnlockedPack = {
+      packHash: packHash("pond-partial-folder"),
+      savedAt: "2026-12-01T00:00:00.000Z",
+      catalogue: { id: "pond", name: "Pond", creator: "Beespair", editions: [partial] },
+    };
+    const merged = mergeCatalogues([pond], [pack]);
+    const edition = merged[0]!.editions.find((item) => item.printType === "partial_foil")!;
+    expect(edition.backs.map((back) => back.id)).toEqual(["pfcardback001", "cardback00001", "cardback00002"]);
+    const cards = [row("card-island", [{ art: "island-front1", qty: 1 }])];
+    const xml = xmlFor(edition, "Pond", cards, { cardback: "cardback00001", foilMode: "partial" });
+    const imported = importPrintOrder(xml, merged, { id: "pf-std-back", now: NOW });
+    expect(imported.deck.printType).toBe("partial_foil");
+    expect(imported.deck.cardbackId).toBe("cardback00001");
+    expect(imported.deck.foilChoice).toBeUndefined();
+    expect(imported.notice ?? "").not.toMatch(/card back in the file/);
+    expect(slotsOf(edition, imported.deck.cards, { cardback: imported.deck.cardbackId })).toEqual(slotsOf(edition, cards, { cardback: "cardback00001" }));
+  });
+
   it("opens an unlocked Deluxe edition by its file ids and still opens Standard when those ids are the free ones", () => {
     const deluxeEdition: Edition = {
       ...pondEdition(),
