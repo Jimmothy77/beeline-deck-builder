@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, FolderKey, Info, Trash2, TriangleAlert } from "lucide-react";
 import { BeeLineBanner } from "@/components/BeeLineBanner";
 import { RestoreCode } from "@/components/RestoreCode";
@@ -42,6 +42,7 @@ export function HomeView({
   onExportSaved,
   onExportJson,
   onImportJson,
+  onImportXml,
   legacyBackup,
   onRestoreBackup,
 }: {
@@ -72,12 +73,18 @@ export function HomeView({
   onExportSaved: (deck: SavedDeck) => void;
   onExportJson: () => void;
   onImportJson: (file: File) => void;
+  onImportXml: (file: File) => void;
   legacyBackup: boolean;
   onRestoreBackup: () => void;
 }) {
   const [link, setLink] = useState("");
   const unlockRef = useRef<HTMLElement>(null);
   const unlockHeadingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.scrollIntoView({ block: "start" });
+  }, [error]);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
@@ -98,7 +105,7 @@ export function HomeView({
       )}
 
       {error && (
-        <p role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
+        <p ref={errorRef} role="alert" className="scroll-mt-4 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
           {error}
         </p>
       )}
@@ -193,7 +200,7 @@ export function HomeView({
           <div>
             <h2 className="font-heading text-2xl">Saved decks</h2>
             <p className="text-sm text-muted-foreground">
-              Each one downloads its own XML. Export your saved decks as JSON before upgrading BeeLine. The file is also how you move them to another browser.
+              Each one downloads its own XML. Upload a BeeLine XML to open that order in the builder. Export your saved decks as JSON before upgrading BeeLine. The file is also how you move them to another browser.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -215,6 +222,20 @@ export function HomeView({
                   const file = event.target.files?.[0];
                   event.target.value = "";
                   if (file) onImportJson(file);
+                }}
+              />
+            </Label>
+            <Label className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-background px-2.5 text-sm font-medium hover:bg-muted">
+              Import XML
+              <input
+                type="file"
+                accept=".xml,text/xml,application/xml"
+                className="sr-only"
+                data-import-xml=""
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) onImportXml(file);
                 }}
               />
             </Label>
