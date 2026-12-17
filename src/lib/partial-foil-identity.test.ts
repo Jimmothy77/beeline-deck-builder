@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { canonicalDeckId } from "@/data/deck-aliases";
 import { SPLASH_ASSETS, SPLASH_FALLBACK } from "@/data/splash-assets";
-import { catalogueFromTree, looksLikePaidName, nameUnlockedCatalogue, productEditionKind, rescopeNamelessPacks } from "@/lib/group";
+import { artIdsOf, catalogueFromTree, looksLikePaidName, nameUnlockedCatalogue, productEditionKind, rescopeNamelessPacks } from "@/lib/group";
 import { cleanDeckName, preferDeckName } from "@/lib/names";
 import { splashFor } from "@/lib/splash";
 import { isDeluxeEdition, mergeCatalogues, packHash, resolveSavedDeck, type SavedDeck, type UnlockedPack } from "@/lib/storage";
@@ -138,6 +138,41 @@ describe("Ultimate Edition is Deluxe, and a Partial Foil folder is the deck its 
     expect(splashFor("p5-ultimate", SPLASH_ASSETS, SPLASH_FALLBACK)).toEqual(SPLASH_FALLBACK);
   });
 
+  it("unlocks both the 1200 DPI edition and Partial Foil from an Ultimate Edition root", () => {
+    for (const [tag, dpiName] of [
+      ["sp", "Ultimate Edition (1200 DPI)"],
+      ["ns", "Ultimate Edition (1200DPI)"],
+    ] as const) {
+      const dpiArt = `${tag}dpiart0001`;
+      const pdfArt = `${tag}pfpdf00001`;
+      const catalogue = catalogueFromTree(
+        folder(`${tag}-root`, "Nier Ultimate Edition", [
+          folder(`${tag}-deck`, "Deck", [
+            folder(`${tag}-dpi`, dpiName, [folder(`${tag}-full`, "Full Deck", [file(dpiArt, "Sol Ring.jpg")])]),
+          ]),
+          folder(`${tag}-pf`, "Partial Foil", [
+            folder(`${tag}-pdf`, "PDF Partial Foil Map", [
+              folder(`${tag}-pfull`, "Full Deck", [file(pdfArt, "Buried Ruin (Forest Zone).pdf"), file(`${tag}pfback0001`, "card back.png")]),
+            ]),
+          ]),
+        ]),
+      );
+      expect(catalogue.name, dpiName).toBe("Nier");
+      expect(catalogue.id, dpiName).toBe("nier");
+      expect(catalogue.editions, dpiName).toHaveLength(2);
+      const deluxe = catalogue.editions.find((edition) => edition.printType === "standard")!;
+      const partial = catalogue.editions.find((edition) => edition.printType === "partial_foil")!;
+      expect(isDeluxeEdition(deluxe), dpiName).toBe(true);
+      expect(deluxe.cards.map((card) => card.name), dpiName).toEqual(["Sol Ring"]);
+      expect(artIdsOf(deluxe).has(dpiArt), dpiName).toBe(true);
+      expect(artIdsOf(deluxe).has(pdfArt), dpiName).toBe(false);
+      expect(partial.cards.map((card) => card.name), dpiName).toEqual(["Buried Ruin (Forest Zone)"]);
+      expect(artIdsOf(partial).has(pdfArt), dpiName).toBe(true);
+      expect(artIdsOf(partial).has(dpiArt), dpiName).toBe(false);
+      expect(splashFor(canonicalDeckId(catalogue.id), SPLASH_ASSETS, SPLASH_FALLBACK), dpiName).toEqual(SPLASH_ASSETS.nier);
+    }
+  });
+
   it("names a folder that is only called Partial Foil from its files, including one already stored that way", () => {
     const nierLost = catalogueFromTree(partialFoilTree("nf", NIER_MAIN), "Partial Foil");
     const eggLost = catalogueFromTree(partialFoilTree("ef", eggmanNames()), "Partial Foil");
@@ -240,6 +275,39 @@ describe("Ultimate Edition is Deluxe, and a Partial Foil folder is the deck its 
     const custom = resolveSavedDeck({ ...home.deck, id: "custom", name: "My Nier order", deckName: "Partial Foil", deckId: "partial-foil" }, [stored], merged);
     expect(custom.deck.name).toBe("My Nier order");
     expect(custom.deck.deckName).toBe("Nier");
+
+    const storedUltimate = catalogueFromTree(partialFoilTree("sv", NIER_MAIN), "Nier Ultimate");
+    storedUltimate.id = "nier-ultimate";
+    const ultimatePack = packOf(storedUltimate, "saved-nier-ultimate");
+    const ultimateMerged = mergeCatalogues(shipped, rescopeNamelessPacks([ultimatePack], shipped));
+    const ultimateEdition = storedUltimate.editions[0]!;
+    const savedUltimate: SavedDeck = {
+      id: "saved-ultimate",
+      name: "Nier Ultimate · Partial Foil",
+      deckId: "nier-ultimate",
+      deckName: "Nier Ultimate",
+      editionId: "partial-foil",
+      editionName: "Partial Foil",
+      packHash: ultimatePack.packHash,
+      printType: "partial_foil",
+      treatment: null,
+      cardbackId: ultimateEdition.backs[0]!.id,
+      cards: [{ cardId: ultimateEdition.cards[0]!.id, locked: false, pairs: [{ art: artId(storedUltimate), qty: 1 }] }],
+      updatedAt: "2026-12-01T00:00:00.000Z",
+    };
+    const recovered = resolveSavedDeck(savedUltimate, [ultimatePack], ultimateMerged);
+    expect(recovered.catalogue?.id).toBe("nier");
+    expect(recovered.deck.deckId).toBe("nier");
+    expect(recovered.deck.deckName).toBe("Nier");
+    expect(recovered.deck.name).toBe("Nier · Partial Foil · Nier");
+    expect(splashFor(canonicalDeckId(recovered.catalogue!.id), SPLASH_ASSETS, SPLASH_FALLBACK)).toEqual(SPLASH_ASSETS.nier);
+    const already = resolveSavedDeck({ ...savedUltimate, id: "already", deckId: "nier" }, [ultimatePack], ultimateMerged);
+    expect(already.deck.deckId).toBe("nier");
+    expect(already.deck.deckName).toBe("Nier Ultimate");
+    const titled = resolveSavedDeck({ ...savedUltimate, id: "titled", name: "My foils" }, [ultimatePack], ultimateMerged);
+    expect(titled.deck.name).toBe("My foils");
+    expect(titled.deck.deckName).toBe("Nier");
+    expect(titled.deck.deckId).toBe("nier");
   });
 
   it("matches a Persona 5 XML to a P5 Ultimate catalogue, and an SxF XML to Spy x Family", () => {

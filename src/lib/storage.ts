@@ -3,7 +3,7 @@ import { artsOf, toneBackId, defaultBackId, type SavedCard } from "@/lib/selecti
 import { artIdsOf, claimEditionId, withStandardBacks } from "@/lib/group";
 import { deckNameIsLost } from "@/lib/deck-scope";
 import { isKnownUnprefixedPair, pairLooseFaces } from "@/lib/faces";
-import { normalizeKey, parsePrintName, slug } from "@/lib/names";
+import { cleanDeckName, normalizeKey, parsePrintName, slug } from "@/lib/names";
 
 export const SAVED_KEY = "printabee.savedDecks.v1";
 /** One-time copy of the original v0.1.11 save, written on the first Save that converts it. */
@@ -753,7 +753,7 @@ function resolvePinned(
   if (!edition) return { deck: draft, edition: null, catalogue: null, note: MISSING_PACK_NOTE };
   const reconciled = reconcileSavedCards(draft, edition, catalogues);
   const home = catalogues.find((catalogue) => catalogue.editions.includes(edition)) ?? null;
-  const recovered = home && deckNameIsLost(draft.deckName) && !deckNameIsLost(home.name) ? home : null;
+  const recovered = home && shouldRecoverDeckName(draft, home) ? home : null;
   return {
     deck: {
       ...fillBlankArt(reconciled.deck, edition),
@@ -768,6 +768,17 @@ function resolvePinned(
     catalogue: home ?? pack.catalogue,
     note: reconciled.note,
   };
+}
+
+/**
+ * A saved deck still named "Partial Foil", or "Nier Ultimate" from before that word was read as Deluxe,
+ * takes the catalogue it resolved to. A deck already stored under that catalogue's id is left as it is.
+ */
+function shouldRecoverDeckName(draft: SavedDeck, home: DeckCatalogue): boolean {
+  if (deckNameIsLost(home.name)) return false;
+  if (deckNameIsLost(draft.deckName)) return true;
+  const cleaned = cleanDeckName(draft.deckName);
+  return Boolean(cleaned) && normalizeKey(cleaned) !== normalizeKey(draft.deckName) && home.id !== draft.deckId;
 }
 
 /** A title that is only the lost deck name ("Partial Foil · Partial Foil") takes the deck it was identified as. A title the person wrote is left as it is. */

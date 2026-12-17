@@ -1704,10 +1704,27 @@ export function catalogueFromTree(root: RawNode, deckName?: string, external: De
   return { ...catalogue, editions: attachFoilMaps(catalogue.editions, masks) };
 }
 
+/**
+ * Edition folders this paste unlocks. Direct children decide the products, and an Ultimate/Deluxe root
+ * also keeps the 1200 DPI folder wrapped as "Deck / Ultimate Edition (1200 DPI)" beside Partial Foil.
+ * That wrapper is not itself an edition, so a direct-child walk would drop the 1200 DPI art.
+ */
+function editionFoldersOf(root: RawNode): { folder: RawNode; kind: EditionKind }[] {
+  const direct = foldersOf(root).flatMap((child) => {
+    const kind = productEditionKind(child.name);
+    return kind ? [{ folder: child, kind }] : [];
+  });
+  if (productEditionKind(root.name) !== "deluxe") return direct;
+  const seen = new Set(direct.map((item) => item.folder));
+  const wrapped = findEditionFolders(root, "deluxe")
+    .filter((folder) => !seen.has(folder))
+    .map((folder) => ({ folder, kind: "deluxe" as const }));
+  return [...direct, ...wrapped];
+}
+
 function catalogueFromPlainTree(root: RawNode, deckName?: string, external: DeckCatalogue[] = [], options: CatalogueOptions = {}): DeckCatalogue {
   const name = (deckName ?? cleanDeckName(root.name)).trim() || root.name;
   const rootKind = productEditionKind(root.name);
-  const childEditions = foldersOf(root).filter((child) => productEditionKind(child.name));
   // A partial-foil folder is that edition. Deluxe and Standard children stay out of its PDF tree.
   if (rootKind === "partial_foil") {
     const partial = buildEdition(root, rootKind, options);
@@ -1718,10 +1735,12 @@ function catalogueFromPlainTree(root: RawNode, deckName?: string, external: Deck
     if (!editions.length) throw emptyEditionError(root.name, partial);
     return assignPartialFoilThumbs({ id: slug(name), name, creator: "Beespair", editions }, external);
   }
-  // A pasted pack title does not decide the print type. Edition folders inside it do.
-  if (childEditions.length) {
+  // A pasted pack title does not decide the print type. Edition folders inside it do, including the
+  // 1200 DPI folder an Ultimate root keeps under "Deck".
+  const editionFolders = editionFoldersOf(root);
+  if (editionFolders.length) {
     const editions = assignEditionIds(
-      childEditions.map((child) => ({ folder: child, edition: buildEdition(child, productEditionKind(child.name)!, options) })),
+      editionFolders.map((item) => ({ folder: item.folder, edition: buildEdition(item.folder, item.kind, options) })),
     ).filter(keptEdition);
     if (!editions.length) throw new Error(`No printable cards found in “${root.name}”.`);
     return assignPartialFoilThumbs({ id: slug(name), name, creator: "Beespair", editions }, external);
