@@ -41,6 +41,7 @@ import { FOIL_CHOICE_PROMPT, foilModeFor } from "@/lib/foil-mode";
 import { foreignDeckFiles, maskCardNames } from "@/lib/deck-scope";
 import { makeRestoreCode, mergeRestored, readRestoreCode, restoredMessage } from "@/lib/restore-code";
 import { countCopies } from "@/lib/selection";
+import { importPrintOrder } from "@/lib/xml-import";
 
 /** sessionStorage, or null where it can't even be reached (some privacy modes throw on access). */
 function sessionStore(): Storage | null {
@@ -67,6 +68,11 @@ function resumeDetail(deck: SavedDeck): string {
   return `${deck.deckName} · ${deck.editionName} · ${copies} ${copies === 1 ? "card" : "cards"}`;
 }
 
+function joinNote(left: string | null | undefined, right: string | null | undefined): string | null {
+  const text = [left, right].filter((item): item is string => Boolean(item)).join(" ");
+  return text || null;
+}
+
 export default function App() {
   const [shipped, setShipped] = useState<DeckCatalogue[]>([]);
   const [unlocked, setUnlocked] = useState<UnlockedPack[]>([]);
@@ -90,6 +96,8 @@ export default function App() {
   const [tourIntro, setTourIntro] = useState<string | null>(null);
   /** The deck splash showing now, if any. */
   const [splash, setSplash] = useState<{ deckName: string; choice: SplashChoice; reducedMotion: boolean } | null>(null);
+  /** A note from an XML import, shown on that draft until another deck is opened. */
+  const [importNote, setImportNote] = useState<{ id: string; text: string } | null>(null);
 
   useEffect(() => {
     let cancel = false;
@@ -349,6 +357,36 @@ export default function App() {
     }
   }
 
+  async function importXml(file: File) {
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setError("Could not read that file.");
+      return;
+    }
+    try {
+      const result = importPrintOrder(text, merged);
+      const found = locate(result.deck);
+      if (!("edition" in found)) {
+        setError(found.note);
+        return;
+      }
+      setError(null);
+      setImportNote(result.notice ? { id: found.saved.id, text: result.notice } : null);
+      setSession(found.saved);
+      setView("builder");
+      openDeckSplash(found.deck.id, found.deck.name);
+      setToast(
+        result.notice
+          ? `Opened ${found.saved.deckName} ${found.edition.name} from the XML. A note at the top of the deck has the details. Save it to keep it on this device.`
+          : `Opened ${found.saved.deckName} ${found.edition.name} from the XML. Save it to keep it on this device.`,
+      );
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not import that XML file.");
+    }
+  }
+
   return (
     <div className="min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.45_0.08_75/0.35),transparent_60%),radial-gradient(700px_380px_at_100%_0%,oklch(0.45_0.05_210/0.28),transparent_55%)]">
       {building ? (
@@ -356,7 +394,7 @@ export default function App() {
         <BuilderView
           draft={building.draft}
           edition={building.edition}
-          notice={located && "note" in located ? located.note : null}
+          notice={joinNote(located && "note" in located ? located.note : null, importNote && session && importNote.id === session.id ? importNote.text : null)}
           onChange={setSession}
           onBack={() => setView("home")}
           onSave={() => {
@@ -480,6 +518,9 @@ export default function App() {
                 setError(caught instanceof Error ? caught.message : "Could not import that file.");
               }
             });
+          }}
+          onImportXml={(file) => {
+            void importXml(file);
           }}
         />
       )}

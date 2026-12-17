@@ -31,6 +31,7 @@ function cardLine(id: string): string {
       onExportSaved={noop}
       onExportJson={noop}
       onImportJson={noop}
+      onImportXml={noop}
       legacyBackup={false}
       onRestoreBackup={noop}
     />,
