@@ -555,4 +555,61 @@ describe("mocked Drive API", () => {
     const fetchImpl = async () => jsonResponse({ error: { errors: [{ reason: "userRateLimitExceeded" }], message: "Rate Limit Exceeded" } }, 403);
     await expect(readDriveTree("folderRootAA", "test-api-key-value", fetchImpl)).rejects.toThrow(/rate limit or quota/);
   });
+
+  it("treats an Ultimate Edition paste as Deluxe, keeps its Partial Foil masks, and names the deck from the folder", async () => {
+    const folderMime = "application/vnd.google-apps.folder";
+    const meta: Record<string, string> = {
+      ultNierRoot1: "Nier Ultimate Edition",
+      ultPfChild01: "Partial Foil",
+      ultPdfMap001: "PDF Partial Foil Map",
+      ultFullDeck1: "Full Deck",
+      ultMaskFold1: "Partial Foil Map",
+      ultStdSkip01: "Nier Standard Edition",
+    };
+    const fetchImpl = async (input: string) => {
+      const url = String(input);
+      const metaId = Object.keys(meta).find((id) => url.includes(`/files/${id}`));
+      if (metaId) return jsonResponse({ id: metaId, name: meta[metaId], mimeType: folderMime });
+      const parent = decodeURIComponent(url).replace(/\+/g, " ").match(/'([^']+)' in parents/)?.[1];
+      if (parent === "ultNierRoot1") {
+        return jsonResponse({
+          files: [
+            { id: "ultPfChild01", name: "Partial Foil", mimeType: folderMime },
+            { id: "ultStdSkip01", name: "Nier Standard Edition", mimeType: folderMime },
+          ],
+        });
+      }
+      if (parent === "ultPfChild01") {
+        return jsonResponse({
+          files: [
+            { id: "ultPdfMap001", name: "PDF Partial Foil Map", mimeType: folderMime },
+            { id: "ultMaskFold1", name: "Partial Foil Map", mimeType: folderMime },
+          ],
+        });
+      }
+      if (parent === "ultPdfMap001") return jsonResponse({ files: [{ id: "ultFullDeck1", name: "Full Deck", mimeType: folderMime }] });
+      if (parent === "ultFullDeck1") {
+        return jsonResponse({
+          files: [
+            { id: "ultPdfCard01", name: "Buried Ruin (Forest Zone).pdf", mimeType: "application/pdf" },
+            { id: "ultCardBack1", name: "card back.png", mimeType: "image/png" },
+          ],
+        });
+      }
+      if (parent === "ultMaskFold1") return jsonResponse({ files: [{ id: "ultMaskImg01", name: "Buried Ruin (Forest Zone).png", mimeType: "image/png" }] });
+      if (parent === "ultStdSkip01") return jsonResponse({ files: [{ id: "ultStdSecret", name: "Should Not Open.jpg", mimeType: "image/jpeg" }] });
+      return jsonResponse({ error: { message: "missing" } }, 404);
+    };
+    const tree = await readDriveTree("ultNierRoot1", "test-api-key-value", fetchImpl);
+    expect(tree.maskScan).toBe(true);
+    expect(JSON.stringify(tree)).not.toContain("ultStdSecret");
+    expect(tree.children?.find((child) => child.id === "ultPfChild01")?.children?.find((child) => child.id === "ultMaskFold1")?.masks).toBe(true);
+    const catalogue = catalogueFromTree(tree);
+    expect(catalogue.name).toBe("Nier");
+    expect(catalogue.id).toBe("nier");
+    const partial = catalogue.editions.find((edition) => edition.printType === "partial_foil")!;
+    expect(partial.cards.map((card) => card.name)).toContain("Buried Ruin (Forest Zone)");
+    expect(partial.cards.some((card) => card.faces.some((face) => face.defaultArt?.id === "ultMaskImg01"))).toBe(false);
+    expect(partial.cards.find((card) => card.name === "Buried Ruin (Forest Zone)")?.faces[0]?.defaultArt?.maskId).toBe("ultMaskImg01");
+  });
 });

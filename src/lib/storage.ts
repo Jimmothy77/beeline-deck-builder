@@ -1,6 +1,7 @@
 import type { ArtTone, CatalogueNote, DeckCard, DeckCatalogue, Decklist, DecklistEntry, Edition, PrintType } from "@/lib/types";
 import { artsOf, toneBackId, defaultBackId, type SavedCard } from "@/lib/selection";
 import { artIdsOf, claimEditionId, withStandardBacks } from "@/lib/group";
+import { deckNameIsLost } from "@/lib/deck-scope";
 import { isKnownUnprefixedPair, pairLooseFaces } from "@/lib/faces";
 import { normalizeKey, parsePrintName, slug } from "@/lib/names";
 
@@ -751,17 +752,32 @@ function resolvePinned(
   }
   if (!edition) return { deck: draft, edition: null, catalogue: null, note: MISSING_PACK_NOTE };
   const reconciled = reconcileSavedCards(draft, edition, catalogues);
+  const home = catalogues.find((catalogue) => catalogue.editions.includes(edition)) ?? null;
+  const recovered = home && deckNameIsLost(draft.deckName) && !deckNameIsLost(home.name) ? home : null;
   return {
     deck: {
       ...fillBlankArt(reconciled.deck, edition),
       editionId: pinnedSourceId(edition),
       editionName: edition.name,
       packHash: hash,
+      ...(recovered
+        ? { deckId: recovered.id, deckName: recovered.name, name: recoveredTitle(draft, recovered.name, edition.name) }
+        : {}),
     },
     edition,
-    catalogue: pack.catalogue,
+    catalogue: home ?? pack.catalogue,
     note: reconciled.note,
   };
+}
+
+/** A title that is only the lost deck name ("Partial Foil · Partial Foil") takes the deck it was identified as. A title the person wrote is left as it is. */
+function recoveredTitle(draft: SavedDeck, deckName: string, editionName: string): string {
+  const generic =
+    !draft.name.trim() ||
+    normalizeKey(draft.name) === normalizeKey(draft.deckName) ||
+    normalizeKey(draft.name) === normalizeKey(`${draft.deckName} ${draft.editionName}`) ||
+    normalizeKey(draft.name) === normalizeKey(`${draft.deckName} · ${draft.editionName}`);
+  return generic ? `${deckName} · ${editionName}` : draft.name;
 }
 
 /** Find the pack this deck was saved from, and refresh its label when that edition's name changes. */

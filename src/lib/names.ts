@@ -135,7 +135,8 @@ export function slug(input: string): string {
 export function cleanDeckName(folderName: string): string {
   let s = decodeEntities(folderName).replace(/^\s*\d+(?:\.\d+)?\s*[_\s.-]+\s*/, "");
   s = s.replace(/\([^)]*\)/g, " ");
-  s = s.replace(/\b(standard|deluxe|partial\s*foil|edition|dpi|pdf|maps?|prints?)\b/gi, " ");
+  // "Ultimate Edition" is the same paid folder "Deluxe Edition" used to be.
+  s = s.replace(/\b(standard|deluxe|ultimate|partial\s*foil|edition|dpi|pdf|maps?|prints?)\b/gi, " ");
   s = s.replace(/\b\d{3,4}\b/g, " ");
   s = s.replace(/\s+/g, " ").trim();
   return s;

@@ -318,6 +318,8 @@ export async function readDriveTree(folderId: string, apiKey: string, fetchImpl:
   let partialFoilPaste = false;
   let deluxePaste = false;
   let rootDecided = false;
+  /** An Ultimate/Deluxe paste that contains a Partial Foil Map still has masks to attach. */
+  let sawMask = false;
   /** The names the paste went through before its folder is listed (see mapFolderInChain). */
   const rootChain: string[] = [];
 
@@ -401,10 +403,12 @@ export async function readDriveTree(folderId: string, apiKey: string, fetchImpl:
       const childId = file.shortcutDetails?.targetId || file.id;
       if (mime === FOLDER) {
         if (!partialFoilPaste && !deluxePaste && isPaidEditionName(file.name)) continue;
-        // A Partial Foil paste lists its mask folder for masks only (marked, then kept out of the cards).
-        const maskFolder = partialFoilPaste && !mask && isFoilMaskFolder(file.name, pdfMap);
+        // A Partial Foil paste, and an Ultimate/Deluxe paste that holds one, lists its mask folder for
+        // masks only (marked, then kept out of the cards).
+        const maskFolder = (partialFoilPaste || deluxePaste) && !mask && isFoilMaskFolder(file.name, pdfMap);
         if (partialFoilPaste && !maskFolder && skipOnPartialFoilCrawl(file.name, pdfMap)) continue;
         if (deluxePaste && skipOnDeluxeCrawl(file.name)) continue;
+        if (maskFolder) sawMask = true;
         const child = await resolve(childId, file.name, hops, depth + 1, nextAncestors, pdfMap || nameIsPdfPartialMap(file.name), false, file.shortcutDetails?.targetId ? { kind: "shortcut", name: file.name } : { kind: "subfolder", name: file.name }, mask || maskFolder, maskFolder);
         if (child) children.push(child);
       } else {
@@ -420,7 +424,7 @@ export async function readDriveTree(folderId: string, apiKey: string, fetchImpl:
 
   const tree = await resolve(folderId, "Unlocked folder", 0, 0, [], false);
   if (!tree) throw new Error("The Drive link loops back to a folder already opened.");
-  return partialFoilPaste ? { ...tree, maskScan: true } : tree;
+  return partialFoilPaste || sawMask ? { ...tree, maskScan: true } : tree;
 }
 
 /** Most deck lists one unlock will read. A Floating World edition has six. */
