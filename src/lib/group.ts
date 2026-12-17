@@ -1,3 +1,4 @@
+import { canonicalDeckName } from "@/data/deck-aliases";
 import { attachFoilMaps, splitFoilMasks } from "@/lib/foil-maps";
 import {
   cleanDeckName,
@@ -1437,10 +1438,96 @@ function nestedEditions(node: RawNode, kind: "deluxe" | "standard"): RawNode[] {
   return found;
 }
 
-function editionIsDeluxe(edition: Edition): boolean {
+function editionIsDeluxe(edition: Pick<Edition, "id" | "name" | "printType">): boolean {
   if (edition.printType !== "standard") return false;
   if (edition.id === "deluxe" || edition.id.startsWith("deluxe-") || edition.id.includes("-deluxe")) return true;
   return edition.name === "Deluxe" || edition.name.startsWith("Deluxe ·") || edition.name.startsWith("Deluxe ");
+}
+
+/** The free Standard edition. Deluxe is also printType "standard" and is not this. */
+function isFreeStandard(edition: Pick<Edition, "id" | "name" | "printType">): boolean {
+  return edition.printType === "standard" && !editionIsDeluxe(edition);
+}
+
+/**
+ * Same deck when the folder name and the shipped name differ: "P5" / Persona 5, "Spy x Family" / SxF.
+ * Matching uses that alias name. A catalogue whose id merely slugs to "p5" or "spy-x-family" is not
+ * that deck when its name is something else.
+ */
+function sameProduct(a: DeckCatalogue, b: DeckCatalogue): boolean {
+  if (a === b) return false;
+  if (sameDeck(a, b)) return true;
+  const aName = normalizeKey(canonicalDeckName(a.name));
+  const bName = normalizeKey(canonicalDeckName(b.name));
+  if (!aName || aName !== bName) return false;
+  return canonicalDeckName(a.name) !== a.name || canonicalDeckName(b.name) !== b.name;
+}
+
+function borrowedStandards(catalogue: DeckCatalogue, external: readonly DeckCatalogue[]): Edition[] {
+  const pool = external.filter((deck) => deck !== catalogue);
+  const matched = pool.filter((deck) => sameProduct(catalogue, deck));
+  if (deckNameIsLost(catalogue.name)) {
+    const found = identifyDeck(catalogue.editions, pool);
+    if (found && !matched.includes(found)) matched.push(found);
+  }
+  return matched.flatMap((deck) => deck.editions.filter(isFreeStandard));
+}
+
+/**
+ * Partial Foil's own backs stay first, so edition.backs[0] and a saved cardbackId do not move.
+ * Standard backs already listed (same Drive file id) are skipped. A different file with the same
+ * name is kept, and its label gains the Standard edition's name so the two can be told apart.
+ * Deluxe backs are not added. A Partial Foil edition with no backs of its own stays empty, so
+ * backs[0] does not become a Standard back. Nothing is written into shipped JSON: this only changes
+ * the catalogue in memory.
+ */
+function appendStandardBacks(own: readonly CardBack[], standards: readonly Edition[]): CardBack[] {
+  if (!own.length) return own as CardBack[];
+  const seen = new Set(own.map((back) => back.id));
+  const usedNames = new Set(own.map((back) => back.name));
+  const added: CardBack[] = [];
+  for (const edition of standards) {
+    const suffix = ` (${edition.name})`;
+    for (const back of edition.backs) {
+      if (seen.has(back.id)) continue;
+      seen.add(back.id);
+      let name = back.name;
+      if (usedNames.has(name)) {
+        const base = `${back.name}${suffix}`;
+        name = base;
+        let n = 2;
+        while (usedNames.has(name)) {
+          name = `${base} (${n})`;
+          n += 1;
+        }
+      }
+      usedNames.add(name);
+      added.push(name === back.name ? { ...back } : { ...back, name });
+    }
+  }
+  return added.length ? [...own, ...added] : (own as CardBack[]);
+}
+
+/**
+ * When this deck has a free Standard edition, each Partial Foil edition that already has a back of
+ * its own also offers the Standard backs. An empty Partial Foil backs list stays empty. A deck with
+ * no Standard edition (Partial Foil alone, or Partial Foil plus Deluxe) is returned as it was.
+ * `external` supplies the Standard edition when it lives on the shipped deck or on another catalogue
+ * of the same game (an alias name, or a "Partial Foil" pack identified by its files).
+ */
+export function withStandardBacks(catalogue: DeckCatalogue, external: readonly DeckCatalogue[] = []): DeckCatalogue {
+  const local = catalogue.editions.filter(isFreeStandard);
+  const standards = local.length ? local : borrowedStandards(catalogue, external);
+  if (!standards.some((edition) => edition.backs.length)) return catalogue;
+  let changed = false;
+  const editions = catalogue.editions.map((edition) => {
+    if (edition.printType !== "partial_foil" || !edition.backs.length) return edition;
+    const backs = appendStandardBacks(edition.backs, standards);
+    if (backs === edition.backs) return edition;
+    changed = true;
+    return { ...edition, backs };
+  });
+  return changed ? { ...catalogue, editions } : catalogue;
 }
 
 function sameDeck(a: DeckCatalogue, b: DeckCatalogue): boolean {
@@ -1532,13 +1619,15 @@ export function assignPartialFoilThumbs(catalogue: DeckCatalogue, external: Deck
       }
     }
   }
-  return catalogue;
+  return withStandardBacks(catalogue, external);
 }
 
 /**
  * Stored unlocks whose deck name says nothing ("Partial Foil") were given previews by that name, which is
  * the same name on every such pack. Their previews are worked out again from the files (see
- * identifyDeck), on a copy: the stored pack is not touched and ids never change.
+ * identifyDeck), on a copy: the stored pack is not touched and ids never change. When the Partial Foil
+ * edition already has a back of its own, that copy also gains the identified deck's Standard card backs.
+ * A named unlock gets those backs when the decks are shown together, not by rewriting what was stored.
  */
 export function rescopeNamelessPacks<T extends { catalogue: DeckCatalogue }>(packs: readonly T[], shipped: DeckCatalogue[]): T[] {
   return packs.map((pack) => {
