@@ -9,7 +9,7 @@ import { treatmentsFor } from "@/data/treatments";
 import { bundledDecklistsFor, freshDraft } from "@/lib/draft";
 import { assertApiKey, parseDriveFolderId, readConfigKey, readDecklistTexts, readDriveTree } from "@/lib/drive";
 import { downloadText, publicUrl, xmlFilename } from "@/lib/download";
-import { artIdsOf, assignPartialFoilThumbs, catalogueFromTree, pdfIdsInEdition, rescopeNamelessPacks } from "@/lib/group";
+import { artIdsOf, assignPartialFoilThumbs, catalogueFromTree, nameUnlockedCatalogue, pdfIdsInEdition, rescopeNamelessPacks } from "@/lib/group";
 import { isNumberedMaskName, preferDeckName } from "@/lib/names";
 import { mapLinkWarning, PartialFoilMapLinkError, purgeMapUnlocks } from "@/lib/pf-map";
 import { selectionToSlots } from "@/lib/selection";
@@ -171,7 +171,16 @@ export default function App() {
   useEffect(() => {
     if (loading || !session) return;
     const resolved = resolveSavedDeck(session, unlocked, merged);
-    if (!resolved.note && resolved.edition && (resolved.deck.editionName !== session.editionName || resolved.deck.editionId !== session.editionId || resolved.deck.packHash !== session.packHash)) {
+    if (
+      !resolved.note &&
+      resolved.edition &&
+      (resolved.deck.editionName !== session.editionName ||
+        resolved.deck.editionId !== session.editionId ||
+        resolved.deck.packHash !== session.packHash ||
+        resolved.deck.deckName !== session.deckName ||
+        resolved.deck.deckId !== session.deckId ||
+        resolved.deck.name !== session.name)
+    ) {
       setSession(resolved.deck);
     }
   }, [loading, merged, unlocked, session]);
@@ -331,13 +340,13 @@ export default function App() {
       if (!folderId) throw new Error("Paste a Google Drive folder link, the kind on a Ko-fi order page.");
       const tree = await readDriveTree(folderId, apiKey);
       const decklistTexts = await readDecklistTexts(tree, apiKey);
-      // The folder's own name decides the deck ("2_P5 Deluxe Edition" → P5). An edition's parent is never
-      // asked for: the deck parents are Restricted, and asking would name the paid folders beside it.
+      // The folder's own name decides the deck ("2_P5 Deluxe Edition" and "P5 Ultimate Edition" → P5,
+      // "Nier Ultimate Edition" → Nier). A folder that is only called "Partial Foil" is named from the
+      // shipped deck its files belong to. An edition's parent is never asked for: the deck parents are
+      // Restricted, and asking would name the paid folders beside it.
       const deckName = preferDeckName(tree.name);
-      const catalogue = assignPartialFoilThumbs(
-        catalogueFromTree(tree, deckName, [], { decklistTexts, bundledDecklists: bundledDecklistsFor(shipped, deckName) }),
-        [...shipped, ...unlocked.map((item) => item.catalogue)],
-      );
+      const built = catalogueFromTree(tree, deckName, [], { decklistTexts, bundledDecklists: bundledDecklistsFor(shipped, deckName) });
+      const catalogue = assignPartialFoilThumbs(nameUnlockedCatalogue(built, shipped), [...shipped, ...unlocked.map((item) => item.catalogue)]);
       const pack: UnlockedPack = {
         packHash: packHash(folderId),
         folderId,

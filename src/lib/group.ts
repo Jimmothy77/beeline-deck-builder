@@ -1,7 +1,8 @@
-import { canonicalDeckName } from "@/data/deck-aliases";
+import { canonicalDeckId, canonicalDeckName } from "@/data/deck-aliases";
 import { attachFoilMaps, splitFoilMasks } from "@/lib/foil-maps";
 import {
   cleanDeckName,
+  isGenericDeckName,
   isNumberedMaskName,
   isPrintImage,
   naturalCompare,
@@ -71,7 +72,8 @@ export function productEditionKind(name: string): EditionKind | null {
   const n = plainEditionName(name);
   if (!n || n.endsWith("txt") || n.endsWith("psd")) return null;
   if (isTemplateOrFontFolder(name)) return null;
-  if (n.includes("deluxe")) return "deluxe";
+  // Ultimate Edition is the renamed Deluxe Edition folder. It stays a Foil / Non-Foil edition.
+  if (n.includes("deluxe") || n.includes("ultimate")) return "deluxe";
   // A PDF partial-foil map is still partial foil. Map/template/font come after that.
   if (n.includes("partialfoil")) return "partial_foil";
   if (n.includes("map") || n.includes("template") || n.includes("font")) return null;
@@ -79,8 +81,8 @@ export function productEditionKind(name: string): EditionKind | null {
   return null;
 }
 
-/** Words that mark a paid edition however they're spelled: Deluxe, DLX, Partial Foil, PF, Premium. */
-const PAID_WORDS = /foil|delux|dlx|pf|premium/;
+/** Words that mark a paid edition however they're spelled: Deluxe, Ultimate, DLX, Partial Foil, PF, Premium. */
+const PAID_WORDS = /foil|delux|dlx|ultimate|pf|premium/;
 
 /**
  * A folder name that may be a paid edition, for the public-root guard: productEditionKind's Deluxe or
@@ -1397,11 +1399,25 @@ function buildEdition(node: RawNode, kind: EditionKind, options: CatalogueOption
   return withFolderDecklists(groupEditionFolder(node, kind), node, options);
 }
 
+/** Edition folders of `kind`, including ones sitting under a plain wrapper such as "Deck". */
+function findEditionFolders(node: RawNode, kind: EditionKind): RawNode[] {
+  const found: RawNode[] = [];
+  for (const child of foldersOf(node)) {
+    const childKind = productEditionKind(child.name);
+    if (childKind === kind) found.push(child);
+    else if (!childKind) found.push(...findEditionFolders(child, kind));
+  }
+  return found;
+}
+
 function groupEditionFolder(node: RawNode, kind: EditionKind): Edition {
   // A Deluxe or Standard folder is never partial foil, even if it contains a "PDF Print Map".
   if (folderIsPartialFoil(node.name)) return groupPartialFoilEdition(node);
   const resolved: EditionKind = kind === "partial_foil" ? "standard" : kind;
-  const nested = foldersOf(node).filter((child) => productEditionKind(child.name) === kind);
+  // A direct "Deluxe Edition (1200 DPI)" child, or the same folder one plain wrapper deeper
+  // ("Deck / Ultimate Edition (1200DPI)"). Other products (Partial Foil beside it) are not entered.
+  let nested = foldersOf(node).filter((child) => productEditionKind(child.name) === kind);
+  if (!nested.length) nested = findEditionFolders(node, kind);
   const withDeck = nested.filter((child) => containsFolder(child, "full deck") || findDescendantFolders(child, (name) => normalizeKey(name).startsWith("full deck")).length > 0);
   if (withDeck.length) {
     withDeck.sort((a, b) => countImages(b) - countImages(a));
@@ -1622,18 +1638,52 @@ export function assignPartialFoilThumbs(catalogue: DeckCatalogue, external: Deck
   return withStandardBacks(catalogue, external);
 }
 
+function shippedMatch(cleaned: string, shipped: readonly DeckCatalogue[]): DeckCatalogue | null {
+  const canonical = canonicalDeckName(cleaned);
+  const id = canonicalDeckId(slug(cleaned));
+  const hits = shipped.filter(
+    (deck) => deck.id === id || normalizeKey(deck.name) === normalizeKey(canonical) || normalizeKey(deck.name) === normalizeKey(cleaned),
+  );
+  return hits.length === 1 ? hits[0]! : null;
+}
+
+function withDeckIdentity(catalogue: DeckCatalogue, deck: DeckCatalogue): DeckCatalogue | null {
+  if (catalogue.id === deck.id && catalogue.name === deck.name) return null;
+  return { ...catalogue, id: deck.id, name: deck.name };
+}
+
 /**
- * Stored unlocks whose deck name says nothing ("Partial Foil") were given previews by that name, which is
- * the same name on every such pack. Their previews are worked out again from the files (see
- * identifyDeck), on a copy: the stored pack is not touched and ids never change. When the Partial Foil
- * edition already has a back of its own, that copy also gains the identified deck's Standard card backs.
- * A named unlock gets those backs when the decks are shown together, not by rewriting what was stored.
+ * The shipped deck this unlock really is.
+ *
+ * "Nier Ultimate Edition" still says Nier once "ultimate" and "edition" are dropped. A folder that is
+ * only called "Partial Foil" does not: the deck is the one shipped deck that owns its print names.
+ * Nothing is guessed when the files fit none, or more than one. File ids are not touched.
+ */
+export function nameUnlockedCatalogue(catalogue: DeckCatalogue, shipped: readonly DeckCatalogue[]): DeckCatalogue {
+  const cleaned = cleanDeckName(catalogue.name);
+  if (cleaned && !isGenericDeckName(cleaned) && normalizeKey(cleaned) !== normalizeKey(catalogue.name)) {
+    const named = shippedMatch(cleaned, shipped);
+    const adopted = named ? withDeckIdentity(catalogue, named) : null;
+    if (adopted) return adopted;
+  }
+  if (!deckNameIsLost(catalogue.name)) return catalogue;
+  const found = identifyDeck(catalogue.editions, shipped);
+  return (found && withDeckIdentity(catalogue, found)) || catalogue;
+}
+
+/**
+ * Stored unlocks whose deck name says nothing ("Partial Foil"), or still says "Ultimate" from before
+ * that word was read as Deluxe, are named for the shipped deck they belong to. The copy is what the
+ * deck list, the splash and XML import use. The stored pack is not touched and file ids never change.
+ * A nameless Partial Foil copy also gets its previews and Standard backs worked out again (see
+ * identifyDeck). A named unlock gets those backs when the decks are shown together.
  */
 export function rescopeNamelessPacks<T extends { catalogue: DeckCatalogue }>(packs: readonly T[], shipped: DeckCatalogue[]): T[] {
   return packs.map((pack) => {
-    const { catalogue } = pack;
-    if (!deckNameIsLost(catalogue.name) || !catalogue.editions.some((edition) => edition.printType === "partial_foil")) return pack;
-    return { ...pack, catalogue: assignPartialFoilThumbs(structuredClone(catalogue), shipped) };
+    const renamed = nameUnlockedCatalogue(pack.catalogue, shipped);
+    const lost = deckNameIsLost(pack.catalogue.name) && pack.catalogue.editions.some((edition) => edition.printType === "partial_foil");
+    if (renamed === pack.catalogue && !lost) return pack;
+    return { ...pack, catalogue: assignPartialFoilThumbs(structuredClone(renamed), shipped) };
   });
 }
 
@@ -1654,10 +1704,27 @@ export function catalogueFromTree(root: RawNode, deckName?: string, external: De
   return { ...catalogue, editions: attachFoilMaps(catalogue.editions, masks) };
 }
 
+/**
+ * Edition folders this paste unlocks. Direct children decide the products, and an Ultimate/Deluxe root
+ * also keeps the 1200 DPI folder wrapped as "Deck / Ultimate Edition (1200 DPI)" beside Partial Foil.
+ * That wrapper is not itself an edition, so a direct-child walk would drop the 1200 DPI art.
+ */
+function editionFoldersOf(root: RawNode): { folder: RawNode; kind: EditionKind }[] {
+  const direct = foldersOf(root).flatMap((child) => {
+    const kind = productEditionKind(child.name);
+    return kind ? [{ folder: child, kind }] : [];
+  });
+  if (productEditionKind(root.name) !== "deluxe") return direct;
+  const seen = new Set(direct.map((item) => item.folder));
+  const wrapped = findEditionFolders(root, "deluxe")
+    .filter((folder) => !seen.has(folder))
+    .map((folder) => ({ folder, kind: "deluxe" as const }));
+  return [...direct, ...wrapped];
+}
+
 function catalogueFromPlainTree(root: RawNode, deckName?: string, external: DeckCatalogue[] = [], options: CatalogueOptions = {}): DeckCatalogue {
   const name = (deckName ?? cleanDeckName(root.name)).trim() || root.name;
   const rootKind = productEditionKind(root.name);
-  const childEditions = foldersOf(root).filter((child) => productEditionKind(child.name));
   // A partial-foil folder is that edition. Deluxe and Standard children stay out of its PDF tree.
   if (rootKind === "partial_foil") {
     const partial = buildEdition(root, rootKind, options);
@@ -1668,10 +1735,12 @@ function catalogueFromPlainTree(root: RawNode, deckName?: string, external: Deck
     if (!editions.length) throw emptyEditionError(root.name, partial);
     return assignPartialFoilThumbs({ id: slug(name), name, creator: "Beespair", editions }, external);
   }
-  // A pasted pack title does not decide the print type. Edition folders inside it do.
-  if (childEditions.length) {
+  // A pasted pack title does not decide the print type. Edition folders inside it do, including the
+  // 1200 DPI folder an Ultimate root keeps under "Deck".
+  const editionFolders = editionFoldersOf(root);
+  if (editionFolders.length) {
     const editions = assignEditionIds(
-      childEditions.map((child) => ({ folder: child, edition: buildEdition(child, productEditionKind(child.name)!, options) })),
+      editionFolders.map((item) => ({ folder: item.folder, edition: buildEdition(item.folder, item.kind, options) })),
     ).filter(keptEdition);
     if (!editions.length) throw new Error(`No printable cards found in “${root.name}”.`);
     return assignPartialFoilThumbs({ id: slug(name), name, creator: "Beespair", editions }, external);

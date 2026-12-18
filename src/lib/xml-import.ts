@@ -214,10 +214,17 @@ function readFoilMode(detailsFoil: string | null, foilmode: string | null, print
 
 function catalogueMatches(catalogue: DeckCatalogue, deckName: string): boolean {
   const cleaned = cleanDeckName(deckName) || deckName.trim();
+  const catalogueCleaned = cleanDeckName(catalogue.name) || catalogue.name.trim();
   const keys = new Set([normalizeKey(deckName), normalizeKey(cleaned), normalizeKey(canonicalDeckName(deckName)), normalizeKey(canonicalDeckName(cleaned))]);
-  if ([...keys].some((key) => key && key === normalizeKey(catalogue.name))) return true;
+  const catalogueKeys = new Set([
+    normalizeKey(catalogue.name),
+    normalizeKey(catalogueCleaned),
+    normalizeKey(canonicalDeckName(catalogue.name)),
+    normalizeKey(canonicalDeckName(catalogueCleaned)),
+  ]);
+  if ([...keys].some((key) => key && catalogueKeys.has(key))) return true;
   const ids = new Set([canonicalDeckId(slug(deckName)), canonicalDeckId(slug(cleaned)), slug(deckName), slug(cleaned)]);
-  return ids.has(catalogue.id);
+  return ids.has(catalogue.id) || ids.has(canonicalDeckId(catalogue.id)) || ids.has(canonicalDeckId(slug(catalogue.name)));
 }
 
 function locateOrder(order: ParsedOrder, catalogues: readonly DeckCatalogue[]): { catalogue: DeckCatalogue; edition: Edition } {
