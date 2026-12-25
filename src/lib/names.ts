@@ -165,12 +165,19 @@ export function naturalCompare(a: string, b: string): number {
 }
 
 /**
- * A partial-foil print file named only by a number ("Flip 1", "Front 2", "Back 3", "Mask 1"), with or
- * without its extension. Every deck's Partial Foil folder can have a "Flip 1.pdf", so the name says
- * nothing about which deck the file belongs to.
+ * A partial-foil print file named only by a number ("Flip 1", "Front 2", "Back 3", "Mask 1", "Token 1"),
+ * with or without its extension. Every deck's Partial Foil folder can have a "Flip 1.pdf" or "Token 1.pdf",
+ * so the name says nothing about which deck the file belongs to. "Token - Spirit 11" is a titled token
+ * and is not one of these.
  */
 export function isNumberedMaskName(name: string): boolean {
-  return /^(?:flip|front|back|mask)\s*\d+$/i.test(stripExt(name.normalize("NFC")).trim());
+  return /^(?:flip|front|back|mask|token)\s*\d+$/i.test(stripExt(name.normalize("NFC")).trim());
+}
+
+/** "Token 4" / "Token 4.pdf", not "Token - Spirit 11". */
+export function numberedTokenIndex(name: string): number | null {
+  const match = /^token\s*(\d+)$/i.exec(stripExt(name.normalize("NFC")).trim());
+  return match ? Number(match[1]) : null;
 }
 
 /** Order query: the card name, without the art-theme parenthesis or a variant number. */

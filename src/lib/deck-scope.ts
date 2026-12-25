@@ -1,4 +1,4 @@
-import { cleanDeckName, isGenericDeckName, isNumberedMaskName, normalizeKey, parsePrintName } from "@/lib/names";
+import { cleanDeckName, isGenericDeckName, isNumberedMaskName, normalizeKey, numberedTokenIndex, parsePrintName } from "@/lib/names";
 import type { ArtFile, DeckCard, DeckCatalogue, Edition } from "@/lib/types";
 
 /**
@@ -118,9 +118,41 @@ function maskNumber(name: string): number | null {
 }
 
 /**
- * Card names for the numbered masks of a Partial Foil edition ("Flip 1"), from the deck it is identified
- * as: "Flip N" is the deck's main-deck double-faced card whose files start N_1_ and N_2_. Keyed by card id,
- * front name first and back name second. A number the deck has no single such card for is left out.
+ * NieR Partial Foil tokens are double-faced files named only "Token N". The Standard edition keeps
+ * each face as its own token, so the number is the only link. Names only: no Drive ids.
+ */
+const NIER_PARTIAL_FOIL_TOKENS: Readonly<Record<number, readonly [front: string, back: string]>> = {
+  1: ["Construct", "2P"],
+  2: ["Construct", "063y"],
+  3: ["6O", "Akeha"],
+  4: ["21O", "Argo"],
+  5: ["Eldrazi Scion", "Dimos"],
+  6: ["Eldrazi Scion", "F66x"],
+  7: ["Eldrazi Spawn", "Gayle"],
+  8: ["Eldrazi Spawn", "Griff"],
+  9: ["Token - Karn Emblem", "Lars"],
+  10: ["Phyrexian Germ", "Marie"],
+  11: ["Token - Powerstone 1", "Noelle"],
+  12: ["Token - Powerstone 2", "Priyet"],
+  13: ["Robot", "Rion"],
+  14: ["Robot", "Sarafa"],
+  15: ["Spirit", "Saryu"],
+  16: ["Spirit", "Yudil"],
+  17: ["Tezzeret Tokens", "Yurie"],
+};
+
+function numberedTokenFaces(deck: DeckCatalogue, card: DeckCard): string[] | null {
+  if (deck.id !== "nier" && normalizeKey(deck.name) !== "nier") return null;
+  const n = numberedTokenIndex(card.faces[0]?.defaultArt?.name ?? card.name);
+  const faces = n === null ? undefined : NIER_PARTIAL_FOIL_TOKENS[n];
+  return faces ? [...faces] : null;
+}
+
+/**
+ * Card names for the numbered masks of a Partial Foil edition ("Flip 1", "Token 1"), from the deck it
+ * is identified as: "Flip N" is the deck's main-deck double-faced card whose files start N_1_ and N_2_.
+ * NieR "Token N" is the double-faced token pair listed above. Keyed by card id, front name first and
+ * back name second. A number the deck has no single such card for is left out.
  */
 export function maskCardNames(edition: Edition, candidates: readonly DeckCatalogue[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -141,10 +173,37 @@ export function maskCardNames(edition: Edition, candidates: readonly DeckCatalog
     }
   }
   for (const card of numbered) {
+    const tokenFaces = numberedTokenFaces(deck, card);
+    if (tokenFaces) {
+      out.set(card.id, tokenFaces);
+      continue;
+    }
     const n = maskNumber(card.faces[0]?.defaultArt?.name ?? card.name);
     const hits = n === null ? [] : (byPair.get(n) ?? []);
     if (hits.length !== 1) continue;
     out.set(card.id, hits[0]!.faces.map((face) => face.name));
   }
   return out;
+}
+
+/** Standard (or Deluxe) image id for a named face, used as the Partial Foil preview of a numbered print. */
+export function previewIdForFaceName(deck: DeckCatalogue, faceName: string): string | undefined {
+  const want = normalizeKey(faceName);
+  const wantCard = parsePrintName(`${faceName}.jpg`).cardNameKey;
+  if (!want) return undefined;
+  for (const edition of deck.editions) {
+    if (edition.printType !== "standard") continue;
+    for (const card of edition.cards) {
+      for (const face of card.faces) {
+        for (const art of [face.defaultArt, ...face.alternates]) {
+          if (!art || /\.pdf$/i.test(art.name) || isNumberedMaskName(art.name)) continue;
+          const parsed = parsePrintName(art.name);
+          if (normalizeKey(face.name) === want || normalizeKey(card.name) === want || parsed.cardNameKey === wantCard || parsed.key === want) {
+            return art.id;
+          }
+        }
+      }
+    }
+  }
+  return undefined;
 }
