@@ -16,7 +16,7 @@ import {
 } from "@/lib/names";
 import { isDecklistFile, orderDecklists, parseDecklist } from "@/lib/decklist";
 import { pairLooseFaces } from "@/lib/faces";
-import { deckNameIsLost, identifyDeck } from "@/lib/deck-scope";
+import { deckNameIsLost, identifyDeck, maskCardNames, previewIdForFaceName } from "@/lib/deck-scope";
 import type {
   ArtFile,
   ArtSource,
@@ -400,6 +400,18 @@ function matchFile(parsed: ParsedName, cards: CardDraft[]): { card: CardDraft; f
       else if (parsed.cardNameKey && parsed.cardNameKey === face.parsed.key) consider(hits, card, face, 90, "exact", parsed.cardNameKey.length);
       else if (parsed.key && parsed.key === face.parsed.cardNameKey && face.parsed.cardNameKey !== face.parsed.key) {
         consider(hits, card, face, 60, "cardname", parsed.key.length);
+      } else if (
+        parsed.cardNameKey &&
+        parsed.cardNameKey === face.parsed.cardNameKey &&
+        parsed.cardNameKey.length >= 8 &&
+        parsed.key !== face.parsed.key &&
+        parsed.key !== parsed.cardNameKey &&
+        face.parsed.key !== face.parsed.cardNameKey &&
+        damerau(parsed.key, face.parsed.key) <= 2
+      ) {
+        // Same card, theme mistyped: "Scrap Trawler (YoRHa …) 8" beside "(YorRHa …)".
+        // A different theme ("Sol Ring (Family)" beside "Sol Ring") stays its own print.
+        consider(hits, card, face, 50, "cardname", parsed.cardNameKey.length);
       }
     }
   }
@@ -1568,6 +1580,9 @@ function indexPreviewArt(editions: Edition[]): Map<string, string> {
           // "Flip 1" is in every deck's folder: it names no card, so it is never a preview key.
           if (isNumberedMaskName(art.name)) continue;
           const parsed = parsePrintName(art.name);
+          // Numbered arts of one card ("Wastes (The Cage) 1" / "2") share cardNameKey and key.
+          // keyWithVariant keeps the art number so each print finds its own preview.
+          put(parsed.keyWithVariant, art.id);
           put(parsed.cardNameKey, art.id);
           put(parsed.key, art.id);
           put(normalizeKey(face.name), art.id);
@@ -1581,7 +1596,7 @@ function indexPreviewArt(editions: Edition[]): Map<string, string> {
 
 function previewKey(art: ArtFile, faceName: string, cardName: string, thumbs: Map<string, string>): string | undefined {
   const parsed = parsePrintName(art.name);
-  return [parsed.cardNameKey, parsed.key, normalizeKey(faceName), normalizeKey(cardName)].find((item) => item && thumbs.has(item));
+  return [parsed.keyWithVariant, parsed.key, parsed.cardNameKey, normalizeKey(faceName), normalizeKey(cardName)].find((item) => item && thumbs.has(item));
 }
 
 function isOwnPreview(name: string): boolean {
@@ -1595,7 +1610,54 @@ function isOwnPreview(name: string): boolean {
  * Deluxe previews use the Deluxe file itself. A PDF falls back to the shipped
  * Standard art for the same card. Export ids are unchanged.
  */
+/**
+ * A Partial Foil extra whose file is another art of a main card belongs on that card. An older unlock
+ * that kept "Scrap Trawler (YoRHa …) 8" as its own extra, because the main file spelled the theme
+ * "YorRHa", is repaired here: the extra's prints join the main card and the extra card goes away.
+ */
+function reattachPartialFoilAlternates(edition: Edition): void {
+  if (edition.printType !== "partial_foil") return;
+  const mains = edition.cards.filter((card) => card.role === "main");
+  const kept: DeckCard[] = [];
+  for (const card of edition.cards) {
+    if (card.role !== "extra" || card.lessText || card.faces.length !== 1) {
+      kept.push(card);
+      continue;
+    }
+    const arts = [card.faces[0]?.defaultArt, ...(card.faces[0]?.alternates ?? [])].filter((art): art is ArtFile => Boolean(art));
+    if (!arts.length) {
+      kept.push(card);
+      continue;
+    }
+    const parsed = parsePrintName(arts[0]!.name);
+    const hits = mains.filter((main) =>
+      main.faces.some((face) => {
+        const other = parsePrintName(face.defaultArt?.name ?? `${face.name}.pdf`);
+        if (parsed.key && parsed.key === other.key) return true;
+        return (
+          parsed.cardNameKey.length >= 8 &&
+          parsed.cardNameKey === other.cardNameKey &&
+          parsed.key !== parsed.cardNameKey &&
+          other.key !== other.cardNameKey &&
+          damerau(parsed.key, other.key) <= 2
+        );
+      }),
+    );
+    if (hits.length !== 1) {
+      kept.push(card);
+      continue;
+    }
+    const face = hits[0]!.faces[0]!;
+    for (const art of arts) {
+      if (face.defaultArt?.id === art.id || face.alternates.some((item) => item.id === art.id)) continue;
+      face.alternates = [...face.alternates, { ...art, source: art.source ?? "extras" }];
+    }
+  }
+  edition.cards = kept;
+}
+
 export function assignPartialFoilThumbs(catalogue: DeckCatalogue, external: DeckCatalogue[] = []): DeckCatalogue {
+  for (const edition of catalogue.editions) reattachPartialFoilAlternates(edition);
   // A deck name that says nothing ("Partial Foil") is the same name on every such pack, so it is never a
   // reason to call two packs one deck. The deck is then the shipped one that owns this pack's files.
   const lost = deckNameIsLost(catalogue.name);
@@ -1608,16 +1670,24 @@ export function assignPartialFoilThumbs(catalogue: DeckCatalogue, external: Deck
   const thumbs = indexPreviewArt(deluxe);
   const standardThumbs = indexPreviewArt(standardEditions);
   for (const [key, id] of standardThumbs) if (!thumbs.has(key)) thumbs.set(key, id);
+  const previewDeck = identified ?? related[0] ?? (lost ? null : external.find((deck) => sameDeck(deck, catalogue)) ?? null);
   for (const edition of catalogue.editions) {
     if (edition.printType === "partial_foil") {
+      const faceNames = previewDeck ? maskCardNames(edition, external.length ? external : [previewDeck]) : new Map<string, string[]>();
       for (const card of edition.cards) {
-        for (const face of card.faces) {
+        const named = faceNames.get(card.id);
+        card.faces.forEach((face, index) => {
           for (const art of [face.defaultArt, ...face.alternates]) {
             if (!art) continue;
+            const numbered = named?.[index] && previewDeck ? previewIdForFaceName(previewDeck, named[index]!) : undefined;
+            if (numbered) {
+              art.thumbId = numbered;
+              continue;
+            }
             const key = previewKey(art, face.name, card.name, thumbs);
             art.thumbId = (key && thumbs.get(key)) || art.id;
           }
-        }
+        });
       }
     }
     if (!editionIsDeluxe(edition)) continue;
@@ -1676,13 +1746,16 @@ export function nameUnlockedCatalogue(catalogue: DeckCatalogue, shipped: readonl
  * that word was read as Deluxe, are named for the shipped deck they belong to. The copy is what the
  * deck list, the splash and XML import use. The stored pack is not touched and file ids never change.
  * A nameless Partial Foil copy also gets its previews and Standard backs worked out again (see
- * identifyDeck). A named unlock gets those backs when the decks are shown together.
+ * identifyDeck). A named Partial Foil unlock is refreshed the same way so a stored pack picks up
+ * preview and extra-art repairs without being unlocked again. A named unlock gets those backs when
+ * the decks are shown together.
  */
 export function rescopeNamelessPacks<T extends { catalogue: DeckCatalogue }>(packs: readonly T[], shipped: DeckCatalogue[]): T[] {
   return packs.map((pack) => {
     const renamed = nameUnlockedCatalogue(pack.catalogue, shipped);
-    const lost = deckNameIsLost(pack.catalogue.name) && pack.catalogue.editions.some((edition) => edition.printType === "partial_foil");
-    if (renamed === pack.catalogue && !lost) return pack;
+    const partial = renamed.editions.some((edition) => edition.printType === "partial_foil");
+    const lost = deckNameIsLost(pack.catalogue.name) && partial;
+    if (renamed === pack.catalogue && !lost && !partial) return pack;
     return { ...pack, catalogue: assignPartialFoilThumbs(structuredClone(renamed), shipped) };
   });
 }

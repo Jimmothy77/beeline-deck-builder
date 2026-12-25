@@ -80,7 +80,9 @@ describe("Partial Foil editions named only 'Partial Foil'", () => {
     const other = { catalogue: eggman() };
     const scoped = rescopeNamelessPacks([pack, other], shipped);
     const flip = scoped[0]!.catalogue.editions[0]!.cards.find((card) => card.name === "Flip 1")!;
-    expect(flip.faces[0]!.defaultArt!.thumbId).toBe(flip.faces[0]!.defaultArt!.id);
+    const wandering = shipped[0]!.editions[0]!.cards.find((card) => card.name.startsWith("Wandering Archaic"))!;
+    expect(flip.faces[0]!.defaultArt!.thumbId).toBe(wandering.faces[0]!.defaultArt!.id);
+    expect(flip.faces[1]!.defaultArt!.thumbId).toBe(wandering.faces[1]!.defaultArt!.id);
     expect(scoped[0]!.catalogue).not.toBe(pack.catalogue);
   });
 
@@ -119,6 +121,9 @@ describe("Partial Foil editions named only 'Partial Foil'", () => {
     expect(xmlFileName({ id: "abcdefghijk", name: "Sol Ring.pdf" }, "Sol Ring")).toBe("Sol Ring.pdf");
     expect(isNumberedMaskName("Flip 12.pdf")).toBe(true);
     expect(isNumberedMaskName("Flip Side.pdf")).toBe(false);
+    expect(isNumberedMaskName("Token 1.pdf")).toBe(true);
+    expect(isNumberedMaskName("Token - Spirit 11.pdf")).toBe(false);
+    expect(xmlFileName({ id: "id-token-front-0001", name: "Token 1.pdf" }, "Token 1")).toBe("[Token 1 id-token].pdf");
   });
 
   it("flags a file whose themed name belongs to another shipped deck, and not an ordinary extra", () => {
