@@ -215,6 +215,22 @@ describe("unlock notices", () => {
     expect(notice.textContent).toBe(PARTIAL_FOIL_NOTICE);
     expect(PARTIAL_FOIL_NOTICE).toBe("A Partial Foil link also unlocks that deck's Deluxe files.");
   });
+
+  it("hides developer and redundant unlock copy, and only offers Forget after a folder is unlocked", async () => {
+    await mount();
+    const unlock = unlockSection().textContent ?? "";
+    expect(unlock).toContain("Paste the Google Drive folder link from your Ko-fi order.");
+    expect(unlock).not.toContain("Paid file ids are not shipped with the site.");
+    expect(unlock).not.toContain("The Drive link is not saved");
+    expect(unlock).not.toContain("paste it again to refresh a folder");
+    expect(unlock).not.toContain("A Google API key is set in config.js.");
+    expect(unlock).not.toContain("The API key in config.js is still the placeholder");
+    expect(unlock).not.toContain("config.js");
+    expect(button("Forget unlocked folders on this device")).toBeUndefined();
+    localStorage.setItem(UNLOCK_KEY, JSON.stringify([fakePack(1, "Fake One")]));
+    await remount();
+    expect(button("Forget unlocked folders on this device")).toBeTruthy();
+  });
 });
 
 describe("Unlock Here button", () => {

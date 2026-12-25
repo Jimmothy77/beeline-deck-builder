@@ -29,6 +29,7 @@ import { factsFor, type FactsStatus } from "@/lib/card-facts";
 import { attributeFilters, EMPTY_FILTER, formatQuery, isFilterActive, matchCard, parseQuery, withoutAttributeFilters, type CardFilter, type FilterResult } from "@/lib/card-filter";
 import { clearCounts, clearMessage, clearSummary, type ClearScope } from "@/lib/clear";
 import { decklistNotes, findDecklist, isBasicCard, withDecklist } from "@/lib/decklist";
+import { shopperFacingNotes } from "@/lib/shopper-notes";
 import { artSourceLabel } from "@/lib/art-source";
 import { artIdsOf, pdfIdsInEdition } from "@/lib/group";
 import {
@@ -233,9 +234,8 @@ export function BuilderView({
   const listNotes = list ? decklistNotes(edition, list) : [];
   const toneChoice = hasToneChoice(edition);
   const tone = toneChoice ? (draft.tone ?? "color") : null;
-  const infoNotes = [...edition.notes, ...listNotes].filter((note) => note.level === "info");
+  const shopperNotes = shopperFacingNotes(edition.notes, listNotes);
   const sizeWarning = oversizedDeckWarning(listed);
-  const ambiguous = [...edition.notes, ...listNotes].filter((note) => note.level === "ambiguous");
 
   function commit(next: SavedDeck) {
     setCleared(null);
@@ -695,27 +695,14 @@ export function BuilderView({
         </p>
       )}
 
-      {infoNotes.length > 0 && (
-        <ul className="grid gap-2 rounded-2xl border border-border bg-card/70 px-4 py-3 text-sm">
-          {infoNotes.map((note) => (
+      {shopperNotes.length > 0 && (
+        <ul className="grid gap-2 rounded-2xl border border-border bg-card/70 px-4 py-3 text-sm" data-shopper-notes="">
+          {shopperNotes.map((note) => (
             <li key={`${note.path}:${note.name}`}>
               <span className="font-medium">{note.name}.</span> {note.reason}
             </li>
           ))}
         </ul>
-      )}
-
-      {ambiguous.length > 0 && (
-        <details className="rounded-2xl border border-border px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-medium">Names the catalogue couldn't place ({ambiguous.length})</summary>
-          <ul className="mt-3 grid gap-2 text-muted-foreground">
-            {ambiguous.map((note) => (
-              <li key={`${note.path}:${note.name}`}>
-                <span className="text-foreground">{note.name}.</span> {note.reason}
-              </li>
-            ))}
-          </ul>
-        </details>
       )}
 
       <p className="pb-6 text-xs text-muted-foreground lg:pb-20">Card designs by Beespair. A deck list sets the opening counts, basic lands included. Without a list, basic lands never open at 0. Main-deck tokens never open at 0. Random rerolls unlocked main-deck cards to one print. All cards does the same, and leaves a black-and-white-only card at zero until you add it. To add another art of a card, use the + slot after its arts.{hasLessText ? " Less Text Variants have their own section: All cards and Random leave them out, so add the ones you want yourself." : ""}</p>
@@ -796,7 +783,7 @@ export function BuilderView({
             <DialogTitle>Export XML</DialogTitle>
             <DialogDescription>
               {draft.deckName} · {edition.printType}
-              {treatment ? ` · ${treatment}` : " · no treatment"}. Other tools ignore the printabee block, which BeeLine keeps under that name so Leyline can read it.
+              {treatment ? ` · ${treatment}` : " · no treatment"}.
             </DialogDescription>
           </DialogHeader>
           {needsFoilChoice(edition.printType) ? (

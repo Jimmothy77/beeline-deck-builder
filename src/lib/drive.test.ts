@@ -23,7 +23,7 @@ describe("drive links", () => {
       called = true;
       return jsonResponse({});
     };
-    expect(() => assertApiKey("YOUR_GOOGLE_API_KEY")).toThrow(/config\.js/);
+    expect(() => assertApiKey("YOUR_GOOGLE_API_KEY")).toThrow(/Paid unlock isn't available right now/);
     expect(called).toBe(false);
     await expect(listChildren("folder123456", "YOUR_GOOGLE_API_KEY", fetchImpl)).resolves.toBeDefined();
     expect(called).toBe(true);

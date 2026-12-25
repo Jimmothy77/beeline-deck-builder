@@ -30,7 +30,6 @@ export function HomeView({
   onMakeRestoreCode,
   onRestoreCode,
   hideFloating,
-  keyReady,
   unlockBusy,
   unlockWarning = null,
   onBuild,
@@ -60,7 +59,6 @@ export function HomeView({
   onRestoreCode?: (code: string) => Promise<string>;
   /** Hides the floating Unlock Here button (tour or splash showing). */
   hideFloating?: boolean;
-  keyReady: boolean;
   unlockBusy: boolean;
   /** The Partial Foil Map warning, in the existing alert style, under the link field. */
   unlockWarning?: string | null;
@@ -141,7 +139,7 @@ export function HomeView({
               Unlock a paid deck
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-              Paste the Google Drive folder link from your Ko-fi order. BeeLine lists it in this browser and keeps the deck list on this device. Paid file ids are not shipped with the site.
+              Paste the Google Drive folder link from your Ko-fi order. BeeLine lists it in this browser and keeps the deck list on this device.
             </p>
             <p className="mt-2 flex max-w-2xl items-start gap-2 rounded-xl border border-cyan-100/30 bg-cyan-100/10 px-3 py-2 text-sm" data-partial-foil-notice="">
               <Info className="mt-0.5 size-4 shrink-0 text-cyan-100" aria-hidden="true" />
@@ -180,17 +178,11 @@ export function HomeView({
             <span>{unlockWarning}</span>
           </p>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          The deck list stays on this device. The Drive link is not saved; paste it again to refresh a folder.
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {keyReady
-            ? "A Google API key is set in config.js."
-            : "The API key in config.js is still the placeholder, so unlock will not work until the site owner adds one. The key should be restricted to this site's address."}
-        </p>
-        <Button type="button" variant="ghost" className="mt-1 px-0 text-muted-foreground" onClick={onForgetUnlocks}>
-          Forget unlocked folders on this device
-        </Button>
+        {unlockedCount > 0 ? (
+          <Button type="button" variant="ghost" className="mt-3 px-0 text-muted-foreground" data-forget-unlocks="" onClick={onForgetUnlocks}>
+            Forget unlocked folders on this device
+          </Button>
+        ) : null}
         {onMakeRestoreCode && onRestoreCode && <RestoreCode unlockedCount={unlockedCount} unlockedKey={unlockedKey} onMakeCode={onMakeRestoreCode} onRestore={onRestoreCode} />}
       </section>
       <UnlockHere target={unlockRef} focusTarget={unlockHeadingRef} hidden={hideFloating} />

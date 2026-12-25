@@ -54,15 +54,6 @@ function sessionStore(): Storage | null {
 
 const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function keyReady(): boolean {
-  try {
-    assertApiKey(readConfigKey());
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function resumeDetail(deck: SavedDeck): string {
   const copies = countCopies(deck.cards);
   return `${deck.deckName} · ${deck.editionName} · ${copies} ${copies === 1 ? "card" : "cards"}`;
@@ -454,7 +445,6 @@ export default function App() {
             return restoredMessage(result.added, result.refreshed, result.kept, result.empty, result.maps);
           }}
           hideFloating={touring || splash !== null}
-          keyReady={keyReady()}
           unlockBusy={unlockBusy}
           unlockWarning={unlockWarning}
           onBuild={(choice) => {
