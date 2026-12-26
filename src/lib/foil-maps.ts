@@ -40,12 +40,35 @@ function partsOf(key: string): KeyParts {
   const variants = [...rest.matchAll(/\(([^)]*)\)/g)].map((match) => match[1]!.replace(/\s+/g, " ").trim()).filter(Boolean);
   const plain = rest.replace(/\s*\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
   const number = /\s+(\d+)$/.exec(plain);
+  // "Token 1" and "Token 9" are different prints. The trailing number is the token's identity, not an
+  // art of one card named "Token", so a lone Token 1 never takes a Token 9 mask.
+  if (/^token \d+$/.test(plain)) {
+    return { face, base: plain, variant: variants.length ? variants.join(" | ") : null, art: null };
+  }
   return {
     face,
     base: number ? plain.slice(0, number.index).trim() : plain,
     variant: variants.length ? variants.join(" | ") : null,
     art: number ? String(Number(number[1])) : null,
   };
+}
+
+/** Drop a leading "Extra - " so "Extra - Vesuva" can meet the extra print "Vesuva (City Ruins)". */
+function withoutExtraPrefix(key: string): string {
+  const face = /^\d+_[12] /.exec(key)?.[0] ?? "";
+  return face + key.slice(face.length).replace(/^extra\s*-\s*/, "");
+}
+
+/**
+ * "Ultima, Origin of Oblivion" and the mask "Zero, the Betrayer (Ultima, Origin of Oblivion)" are the
+ * same card with the two names swapped. Also "A (B)" and "B (A)". The print's own art number is kept
+ * out of this: a swap is only the two titles.
+ */
+function swappedTitles(print: KeyParts, mask: KeyParts): boolean {
+  if (!print.base || !mask.base || print.face !== mask.face) return false;
+  if (mask.variant && mask.variant === print.base && (!print.variant || print.variant === mask.base)) return true;
+  if (print.variant && print.variant === mask.base && (!mask.variant || mask.variant === print.base)) return true;
+  return false;
 }
 
 /**
@@ -336,11 +359,29 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
         const parts = partsOf(maskKey(name));
         return { face: "", base: parts.base, variant: artParts.variant ?? parts.variant, art: artParts.art };
       };
+      const swapped = (): FoilMask | undefined => {
+        const hits = masks.filter((mask) => swappedTitles(artParts, partsOf(maskKey(mask.name))));
+        return pick(hits, group, true);
+      };
+      const extraPrefixed = (): FoilMask | undefined => {
+        if (group !== "extras") return undefined;
+        const target = partsOf(withoutExtraPrefix(key));
+        if (!target.base) return undefined;
+        const hits = masks.filter((mask) => {
+          const bare = withoutExtraPrefix(maskKey(mask.name));
+          if (bare === maskKey(mask.name) && withoutExtraPrefix(key) === key) return false;
+          const parts = partsOf(bare);
+          return parts.face === target.face && parts.base === target.base && sameCard(target, { ...parts, variant: target.variant ?? parts.variant }, manyArts, others);
+        });
+        return pick(hits, group, true);
+      };
       return (
         pick(exact.get(key), group, false) ??
         byCardPick(artParts, manyArts, group, others) ??
         (artParts.face ? undefined : byCardPick(asName(face.name), manyArts, group, others)) ??
-        (card.faces.length === 1 && index === 0 ? byCardPick(asName(card.name), manyArts, group, others) : undefined)
+        (card.faces.length === 1 && index === 0 ? byCardPick(asName(card.name), manyArts, group, others) : undefined) ??
+        extraPrefixed() ??
+        swapped()
       );
     };
     const eachArt = (visit: (card: DeckCard, face: DeckCard["faces"][number], index: number, art: ArtFile) => void) => {
@@ -368,10 +409,23 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
       const mask = looseMask(card, face.name, index, art, groupOf(card), free);
       if (mask) proposed.set(art, mask);
     });
-    const wants = new Map<string, number>();
-    for (const mask of proposed.values()) wants.set(mask.id, (wants.get(mask.id) ?? 0) + 1);
+    // A mask wanted by two different cards goes to neither. Both faces of one Token N card may share it.
+    const artCard = new Map<ArtFile, string>();
+    edition.cards.forEach((card, cardIndex) => {
+      const key = `${cardIndex}:${card.id}`;
+      for (const face of card.faces) {
+        if (face.defaultArt) artCard.set(face.defaultArt, key);
+        for (const art of face.alternates) artCard.set(art, key);
+      }
+    });
+    const wants = new Map<string, Set<string>>();
+    for (const [art, mask] of proposed) {
+      const cards = wants.get(mask.id) ?? new Set<string>();
+      cards.add(artCard.get(art) ?? art.id);
+      wants.set(mask.id, cards);
+    }
     const picked = new Map<ArtFile, FoilMask>();
-    for (const [art, mask] of proposed) if (wants.get(mask.id) === 1) picked.set(art, mask);
+    for (const [art, mask] of proposed) if (wants.get(mask.id)?.size === 1) picked.set(art, mask);
     // v0.1.43: a token print "Token N" and the Extras print "Token - Copy N" are the same Copy token. When the Extras
     // print took the "Token - Copy N" mask by its exact name, that mask left the free pool and "Token N" stayed unmapped.
     // A token card "Token N" may share a mask that exact-name prints already use, when the loose names are equal (the
@@ -389,9 +443,13 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
     });
     // v0.1.44: like every other fallback, a mask that two token cards both want goes to neither (two cards both
     // named "Token 3" no longer both take the one shared mask).
-    const sharedWants = new Map<string, number>();
-    for (const mask of shared.values()) sharedWants.set(mask.id, (sharedWants.get(mask.id) ?? 0) + 1);
-    for (const [art, mask] of shared) if (sharedWants.get(mask.id) === 1) picked.set(art, mask);
+    const sharedWants = new Map<string, Set<string>>();
+    for (const [art, mask] of shared) {
+      const cards = sharedWants.get(mask.id) ?? new Set<string>();
+      cards.add(artCard.get(art) ?? art.id);
+      sharedWants.set(mask.id, cards);
+    }
+    for (const [art, mask] of shared) if (sharedWants.get(mask.id)?.size === 1) picked.set(art, mask);
     // v0.1.43 anchored pair rule. A titled numbered print ("1_2_Token - The Ring Tempts You") whose other face on the
     // same card ("1_1_Token - The Ring") has a mask takes the opposite face of that mask's pair, when the mask's pair
     // has exactly one unclaimed opposite-face mask in the same group ("1_2_Token - The Ring"). "Has a mask" means the
@@ -454,6 +512,107 @@ export function attachFoilMaps(editions: Edition[], masks: FoilMask[]): Edition[
     });
     return { ...edition, cards, foilMaps: { found, total } };
   });
+}
+
+/** Words of a token name, without the Token/Copy markers or a trailing art number. */
+function tokenPhrase(name: string): string {
+  let key = maskKey(name).replace(/^\d+_[12] /, "");
+  key = key.replace(/^token\b[\s\-\u2013:'_]*/, "");
+  key = key.replace(/^copy\b[\s\-\u2013:'_]*/, "");
+  key = key.replace(/\s+\d+$/, "");
+  return key.replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function phraseHas(hay: string, needle: string): boolean {
+  if (!needle || needle.length < 2) return false;
+  return ` ${hay} `.includes(` ${needle} `);
+}
+
+/**
+ * After the name match, a numbered token print "Token N" can take the mask that uses the token's real
+ * name. `faceNames` is the resolved Standard name of each face (NieR Token 4 front is "21O"). A face
+ * takes a mask only when the pairing is unique: one remaining mask for that name, or the same number
+ * of faces and masks, paired by token number and art number. A named extra that already took its mask
+ * (NieR "Token - Spirit 11") keeps it, so the leftover Spirit masks stay with Token 15 and Token 16.
+ */
+export function attachResolvedTokenMaps(editions: Edition[], masks: FoilMask[], faceNames: Map<string, string[]>, previewNames: Map<string, string[]> = new Map()): Edition[] {
+  return editions.map((edition) => {
+    if (edition.printType !== "partial_foil") return edition;
+    const claimed = new Set<string>();
+    for (const card of edition.cards) {
+      for (const face of card.faces) {
+        for (const art of [face.defaultArt, ...face.alternates]) if (art?.maskId) claimed.add(art.maskId);
+      }
+    }
+    type FaceRef = { card: DeckCard; index: number; art: ArtFile; phrases: string[]; group: string; token: number };
+    const pending: FaceRef[] = [];
+    for (const card of edition.cards) {
+      const token = numberedTokenIndexSafe(card);
+      const names = faceNames.get(card.id);
+      if (token === null || !names) continue;
+      card.faces.forEach((face, index) => {
+        const art = face.defaultArt;
+        if (!art || art.maskId) return;
+        const resolved = names[index];
+        if (!resolved) return;
+        const extras = previewNames.get(`${card.id}:${index}`) ?? [];
+        const phrases = [...new Set([resolved, ...extras].map(tokenPhrase).filter((item) => item.length >= 2))];
+        if (!phrases.length) return;
+        pending.push({ card, index, art, phrases, group: tokenPhrase(resolved), token });
+      });
+    }
+    const free = masks.filter((mask) => !claimed.has(mask.id));
+    const maskPhrase = (mask: FoilMask) => tokenPhrase(mask.name);
+    const matches = (face: FaceRef, mask: FoilMask) => face.phrases.some((phrase) => phraseHas(maskPhrase(mask), phrase) || phraseHas(phrase, maskPhrase(mask)));
+    const assigned = new Map<ArtFile, FoilMask>();
+    const byGroup = new Map<string, FaceRef[]>();
+    for (const face of pending) {
+      const list = byGroup.get(face.group) ?? [];
+      list.push(face);
+      byGroup.set(face.group, list);
+    }
+    for (const faces of byGroup.values()) {
+      const candidates = free.filter((mask) => faces.some((face) => matches(face, mask)));
+      if (!candidates.length) continue;
+      if (faces.length === 1 && candidates.length === 1) {
+        assigned.set(faces[0]!.art, candidates[0]!);
+        continue;
+      }
+      // Same count: Token 7 and Token 8 take Spawn 2 and Spawn 5 in that order. A different count is a guess.
+      if (faces.length !== candidates.length) continue;
+      const orderedFaces = [...faces].sort((a, b) => a.token - b.token || a.index - b.index);
+      const orderedMasks = [...candidates].sort((a, b) => {
+        const art = (name: string) => Number(/\s(\d+)$/.exec(maskKey(name))?.[1] ?? 0);
+        return art(a.name) - art(b.name) || a.name.localeCompare(b.name);
+      });
+      orderedFaces.forEach((face, i) => assigned.set(face.art, orderedMasks[i]!));
+    }
+    // A mask two phrases both claimed is left unused.
+    const used = new Map<string, number>();
+    for (const mask of assigned.values()) used.set(mask.id, (used.get(mask.id) ?? 0) + 1);
+    let found = edition.foilMaps?.found ?? 0;
+    const cards = edition.cards.map((card) => ({
+      ...card,
+      faces: card.faces.map((face) => {
+        const withMask = (art: ArtFile | null): ArtFile | null => {
+          if (!art) return art;
+          const mask = assigned.get(art);
+          if (!mask || (used.get(mask.id) ?? 0) !== 1 || art.maskId) return art;
+          found += 1;
+          return { ...art, maskId: mask.id };
+        };
+        return { ...face, defaultArt: withMask(face.defaultArt), alternates: face.alternates.map((art) => withMask(art)!) };
+      }),
+    }));
+    const total = edition.foilMaps?.total ?? found;
+    return { ...edition, cards, foilMaps: { found, total } };
+  });
+}
+
+function numberedTokenIndexSafe(card: DeckCard): number | null {
+  const name = card.faces[0]?.defaultArt?.name ?? card.name;
+  const match = /^token\s*(\d+)$/i.exec(name.replace(/\.[a-z0-9]{2,4}$/i, "").trim());
+  return match ? Number(match[1]) : null;
 }
 
 /** The edition can show foiled areas: an unlocked Partial Foil edition. */

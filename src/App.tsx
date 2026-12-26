@@ -336,7 +336,7 @@ export default function App() {
       // shipped deck its files belong to. An edition's parent is never asked for: the deck parents are
       // Restricted, and asking would name the paid folders beside it.
       const deckName = preferDeckName(tree.name);
-      const built = catalogueFromTree(tree, deckName, [], { decklistTexts, bundledDecklists: bundledDecklistsFor(shipped, deckName) });
+      const built = catalogueFromTree(tree, deckName, shipped, { decklistTexts, bundledDecklists: bundledDecklistsFor(shipped, deckName) });
       const catalogue = assignPartialFoilThumbs(nameUnlockedCatalogue(built, shipped), [...shipped, ...unlocked.map((item) => item.catalogue)]);
       const pack: UnlockedPack = {
         packHash: packHash(folderId),

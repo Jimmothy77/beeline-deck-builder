@@ -159,7 +159,7 @@ const VADER_PARTIAL_FOIL_TOKENS: Readonly<Record<number, string>> = {
   10: "Shapeshifter 9",
 };
 
-function numberedTokenFaces(deck: DeckCatalogue, card: DeckCard): string[] | null {
+export function numberedTokenFaces(deck: DeckCatalogue, card: DeckCard): string[] | null {
   const n = numberedTokenIndex(card.faces[0]?.defaultArt?.name ?? card.name);
   if (n === null) return null;
   if (deck.id === "nier" || normalizeKey(deck.name) === "nier") {

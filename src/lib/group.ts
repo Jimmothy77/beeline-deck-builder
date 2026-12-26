@@ -1,5 +1,5 @@
 import { canonicalDeckId, canonicalDeckName } from "@/data/deck-aliases";
-import { attachFoilMaps, splitFoilMasks } from "@/lib/foil-maps";
+import { attachFoilMaps, attachResolvedTokenMaps, splitFoilMasks } from "@/lib/foil-maps";
 import {
   cleanDeckName,
   isGenericDeckName,
@@ -16,7 +16,7 @@ import {
 } from "@/lib/names";
 import { isDecklistFile, orderDecklists, parseDecklist } from "@/lib/decklist";
 import { pairLooseFaces } from "@/lib/faces";
-import { deckNameIsLost, identifyDeck, maskCardNames, previewIdForFaceName } from "@/lib/deck-scope";
+import { deckNameIsLost, identifyDeck, maskCardNames, numberedTokenFaces, previewIdForFaceName } from "@/lib/deck-scope";
 import type {
   ArtFile,
   ArtSource,
@@ -1828,7 +1828,41 @@ export function catalogueFromTree(root: RawNode, deckName?: string, external: De
   if (!root.maskScan) return catalogueFromPlainTree(root, deckName, external, options);
   const { tree, masks } = splitFoilMasks(root);
   const catalogue = catalogueFromPlainTree(tree, deckName, external, options);
-  return { ...catalogue, editions: attachFoilMaps(catalogue.editions, masks) };
+  const named = { ...catalogue, editions: attachFoilMaps(catalogue.editions, masks) };
+  return attachResolvedTokens(named, masks, external);
+}
+
+/** Pair numbered Token N prints with masks that use the token's real name, when the deck is known. */
+function attachResolvedTokens(catalogue: DeckCatalogue, masks: ReturnType<typeof splitFoilMasks>["masks"], external: DeckCatalogue[]): DeckCatalogue {
+  const deck =
+    external.find((item) => item.id === catalogue.id || normalizeKey(item.name) === normalizeKey(catalogue.name)) ??
+    identifyDeck(catalogue.editions, external);
+  if (!deck) return catalogue;
+  const faceNames = new Map<string, string[]>();
+  const previewNames = new Map<string, string[]>();
+  for (const edition of catalogue.editions) {
+    if (edition.printType !== "partial_foil") continue;
+    for (const card of edition.cards) {
+      const names = numberedTokenFaces(deck, card);
+      if (!names) continue;
+      faceNames.set(card.id, names);
+      names.forEach((faceName, index) => {
+        const arts: string[] = [];
+        for (const standard of deck.editions) {
+          if (standard.printType !== "standard") continue;
+          for (const token of standard.cards) {
+            if (normalizeKey(token.name) !== normalizeKey(faceName) && !token.faces.some((face) => normalizeKey(face.name) === normalizeKey(faceName))) continue;
+            for (const face of token.faces) {
+              for (const art of [face.defaultArt, ...face.alternates]) if (art) arts.push(art.name);
+            }
+          }
+        }
+        if (arts.length) previewNames.set(`${card.id}:${index}`, arts);
+      });
+    }
+  }
+  if (!faceNames.size) return catalogue;
+  return { ...catalogue, editions: attachResolvedTokenMaps(catalogue.editions, masks, faceNames, previewNames) };
 }
 
 /**
