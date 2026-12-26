@@ -112,7 +112,7 @@ export type DriveFile = {
 export function assertApiKey(key: string | undefined | null): string {
   const trimmed = (key ?? "").trim();
   if (!trimmed || trimmed === PLACEHOLDER_KEY || trimmed.includes("YOUR_GOOGLE")) {
-    throw new Error("Add a Google API key to public/config.js before unlocking a paid folder. See the README.");
+    throw new Error("Paid unlock isn't available right now. Try again later.");
   }
   return trimmed;
 }

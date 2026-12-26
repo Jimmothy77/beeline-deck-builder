@@ -20,7 +20,6 @@ function cardLine(id: string): string {
       partial={[]}
       saved={[]}
       resume={null}
-      keyReady={false}
       unlockBusy={false}
       onBuild={noop}
       onContinue={noop}
