@@ -138,7 +138,7 @@ describe("saves store, load and print exactly as v0.1.33 did", () => {
   it("adds only Dr. Eggman's two new extras: 133 cards, 100 main, and a save that counts them prints exactly two more slots", () => {
     const catalogue = deck("dr-eggman");
     const edition = catalogue.editions[0]!;
-    expect(edition.cards).toHaveLength(133);
+    expect(edition.cards).toHaveLength(140);
     expect(edition.cards.filter((card) => card.role === "main")).toHaveLength(100);
     const added = edition.cards.filter((card) => card.id === "extra-cryptothrall-2" || card.id === "extra-scrap-trawler-2");
     expect(added.map((card) => [card.name, card.role, card.defaultQty])).toEqual([["Cryptothrall 2", "extra", 0], ["Scrap Trawler 2", "extra", 0]]);

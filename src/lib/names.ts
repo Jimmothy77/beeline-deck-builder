@@ -63,6 +63,11 @@ export type ParsedName = {
 const FACE_PREFIX = /^(\d+)_([12])[_ ]\s*(\S.*)$/;
 /** "Card Name (Variant) 2" — the number after a closing paren is always a variant. */
 const PAREN_VARIANT = /^(.*\))\s+(\d+)$/;
+/**
+ * Drive's copy suffix, with or without a space: "Card (Theme)(1)" and "Card (1)".
+ * The number is not part of the card name. "Plains 1" has no parentheses and is left alone.
+ */
+const COPY_SUFFIX = /^(.*\S)\s*\((\d+)\)$/;
 
 export function parsePrintName(filename: string): ParsedName {
   const originalStem = stripExt(decodeEntities(filename)).trim();
@@ -81,6 +86,12 @@ export function parsePrintName(filename: string): ParsedName {
   if (paren?.[1] && paren[2]) {
     base = paren[1].trim();
     variant = paren[2];
+  } else {
+    const copy = working.match(COPY_SUFFIX);
+    if (copy?.[1] && copy[2]) {
+      working = copy[1].trim();
+      base = working;
+    }
   }
   return finishParsed(working, base, variant, facePair, face);
 }

@@ -534,20 +534,28 @@
         },
         {
           "id": "main-callidus-assassin-alopex-snowswept-shadow-1",
-          "name": "Callidus Assassin (Alopex, Snowswept Shadow)(1)",
+          "name": "Callidus Assassin (Alopex, Snowswept Shadow)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
               "id": "main-callidus-assassin-alopex-snowswept-shadow-1:front",
-              "name": "Callidus Assassin (Alopex, Snowswept Shadow)(1)",
+              "name": "Callidus Assassin (Alopex, Snowswept Shadow)",
               "defaultArt": {
                 "id": "109bQSFtspZpS8OHqU3e6v0FsTR2geD-N",
                 "name": "Callidus Assassin (Alopex, Snowswept Shadow)(1).png",
                 "thumbId": "109bQSFtspZpS8OHqU3e6v0FsTR2geD-N",
                 "label": "Callidus Assassin (Alopex, Snowswept Shadow)(1)"
               },
-              "alternates": []
+              "alternates": [
+                {
+                  "id": "1Hn48dMCrrY8zn_DgIKPL2_JmRZCG7seq",
+                  "name": "Callidus Assassin (Alopex, Snowswept Shadow).png",
+                  "thumbId": "1Hn48dMCrrY8zn_DgIKPL2_JmRZCG7seq",
+                  "label": "Callidus Assassin (Alopex, Snowswept Shadow)",
+                  "source": "extras"
+                }
+              ]
             }
           ]
         },
@@ -968,20 +976,28 @@
         },
         {
           "id": "main-ingenious-infiltrator-donatello-who-does-machines-1",
-          "name": "Ingenious Infiltrator (Donatello, Who Does Machines)(1)",
+          "name": "Ingenious Infiltrator (Donatello, Who Does Machines)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
               "id": "main-ingenious-infiltrator-donatello-who-does-machines-1:front",
-              "name": "Ingenious Infiltrator (Donatello, Who Does Machines)(1)",
+              "name": "Ingenious Infiltrator (Donatello, Who Does Machines)",
               "defaultArt": {
                 "id": "1HDpqyFMfgXatYO183jJLQNDMGw9Zg5xv",
                 "name": "Ingenious Infiltrator (Donatello, Who Does Machines)(1).png",
                 "thumbId": "1HDpqyFMfgXatYO183jJLQNDMGw9Zg5xv",
                 "label": "Ingenious Infiltrator (Donatello, Who Does Machines)(1)"
               },
-              "alternates": []
+              "alternates": [
+                {
+                  "id": "1hteXMfwA_Rt1wcyI94Ipyz2pkns1UknT",
+                  "name": "Ingenious Infiltrator (Donatello, Who Does Machines).png",
+                  "thumbId": "1hteXMfwA_Rt1wcyI94Ipyz2pkns1UknT",
+                  "label": "Ingenious Infiltrator (Donatello, Who Does Machines)",
+                  "source": "extras"
+                }
+              ]
             }
           ]
         },
@@ -1519,20 +1535,28 @@
         },
         {
           "id": "main-satoru-umezawa-leonardo-one-who-leads-1",
-          "name": "Satoru Umezawa (Leonardo, One Who Leads)(1)",
+          "name": "Satoru Umezawa (Leonardo, One Who Leads)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
               "id": "main-satoru-umezawa-leonardo-one-who-leads-1:front",
-              "name": "Satoru Umezawa (Leonardo, One Who Leads)(1)",
+              "name": "Satoru Umezawa (Leonardo, One Who Leads)",
               "defaultArt": {
                 "id": "13HsLA6w0qYcCMWw6FQlJ4mF6pCaT6crT",
                 "name": "Satoru Umezawa (Leonardo, One Who Leads)(1).png",
                 "thumbId": "13HsLA6w0qYcCMWw6FQlJ4mF6pCaT6crT",
                 "label": "Satoru Umezawa (Leonardo, One Who Leads)(1)"
               },
-              "alternates": []
+              "alternates": [
+                {
+                  "id": "10BJNJ6_Kh_NfcsY33SYQ2kO3-U15MNzv",
+                  "name": "Satoru Umezawa (Leonardo, One Who Leads).png",
+                  "thumbId": "10BJNJ6_Kh_NfcsY33SYQ2kO3-U15MNzv",
+                  "label": "Satoru Umezawa (Leonardo, One Who Leads)",
+                  "source": "extras"
+                }
+              ]
             }
           ]
         },
@@ -1576,20 +1600,28 @@
         },
         {
           "id": "main-silent-blade-oni-raphael-cool-but-rude-1",
-          "name": "Silent-Blade Oni (Raphael, Cool but Rude)(1)",
+          "name": "Silent-Blade Oni (Raphael, Cool but Rude)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
               "id": "main-silent-blade-oni-raphael-cool-but-rude-1:front",
-              "name": "Silent-Blade Oni (Raphael, Cool but Rude)(1)",
+              "name": "Silent-Blade Oni (Raphael, Cool but Rude)",
               "defaultArt": {
                 "id": "1b4IoRc1lmgdZEgpzyLCRjFTIIh6XrgD2",
                 "name": "Silent-Blade Oni (Raphael, Cool but Rude)(1).png",
                 "thumbId": "1b4IoRc1lmgdZEgpzyLCRjFTIIh6XrgD2",
                 "label": "Silent-Blade Oni (Raphael, Cool but Rude)(1)"
               },
-              "alternates": []
+              "alternates": [
+                {
+                  "id": "1gsiXiqcoo2sZaJ91aP3ShBKHlvkRcNHA",
+                  "name": "Silent-Blade Oni (Raphael, Cool but Rude).png",
+                  "thumbId": "1gsiXiqcoo2sZaJ91aP3ShBKHlvkRcNHA",
+                  "label": "Silent-Blade Oni (Raphael, Cool but Rude)",
+                  "source": "extras"
+                }
+              ]
             }
           ]
         },
@@ -1785,20 +1817,28 @@
         },
         {
           "id": "main-thousand-faced-shadow-michelangelo-party-dude-1",
-          "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)(1)",
+          "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
               "id": "main-thousand-faced-shadow-michelangelo-party-dude-1:front",
-              "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)(1)",
+              "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)",
               "defaultArt": {
                 "id": "1Utjl3zXozP4qfRMekhkQlqpjgxWxN5YG",
                 "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)(1).png",
                 "thumbId": "1Utjl3zXozP4qfRMekhkQlqpjgxWxN5YG",
                 "label": "Thousand-Faced Shadow (Michelangelo, Party Dude)(1)"
               },
-              "alternates": []
+              "alternates": [
+                {
+                  "id": "1Nnf9f01W2IRkArXNDLrGUTRCU-UPRTi6",
+                  "name": "Thousand-Faced Shadow (Michelangelo, Party Dude).png",
+                  "thumbId": "1Nnf9f01W2IRkArXNDLrGUTRCU-UPRTi6",
+                  "label": "Thousand-Faced Shadow (Michelangelo, Party Dude)",
+                  "source": "extras"
+                }
+              ]
             }
           ]
         },
@@ -1926,20 +1966,28 @@
         },
         {
           "id": "main-wrexial-risen-deep-leatherhead-torment-unchained-1",
-          "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)(1)",
+          "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
               "id": "main-wrexial-risen-deep-leatherhead-torment-unchained-1:front",
-              "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)(1)",
+              "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)",
               "defaultArt": {
                 "id": "1xPkV7jsxIT6Gu4LFO3bkwD9XE57cWn3F",
                 "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)(1).png",
                 "thumbId": "1xPkV7jsxIT6Gu4LFO3bkwD9XE57cWn3F",
                 "label": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)(1)"
               },
-              "alternates": []
+              "alternates": [
+                {
+                  "id": "1pUMMOTpSYMVRf-QemM0ddwEoZAbAkgY_",
+                  "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained).png",
+                  "thumbId": "1pUMMOTpSYMVRf-QemM0ddwEoZAbAkgY_",
+                  "label": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)",
+                  "source": "extras"
+                }
+              ]
             }
           ]
         },
@@ -2194,46 +2242,6 @@
           ]
         },
         {
-          "id": "extra-callidus-assassin-alopex-snowswept-shadow",
-          "name": "Callidus Assassin (Alopex, Snowswept Shadow)",
-          "role": "extra",
-          "defaultQty": 0,
-          "faces": [
-            {
-              "id": "extra-callidus-assassin-alopex-snowswept-shadow:front",
-              "name": "Callidus Assassin (Alopex, Snowswept Shadow)",
-              "defaultArt": {
-                "id": "1Hn48dMCrrY8zn_DgIKPL2_JmRZCG7seq",
-                "name": "Callidus Assassin (Alopex, Snowswept Shadow).png",
-                "thumbId": "1Hn48dMCrrY8zn_DgIKPL2_JmRZCG7seq",
-                "label": "Callidus Assassin (Alopex, Snowswept Shadow)",
-                "source": "extras"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
-          "id": "extra-ingenious-infiltrator-donatello-who-does-machines",
-          "name": "Ingenious Infiltrator (Donatello, Who Does Machines)",
-          "role": "extra",
-          "defaultQty": 0,
-          "faces": [
-            {
-              "id": "extra-ingenious-infiltrator-donatello-who-does-machines:front",
-              "name": "Ingenious Infiltrator (Donatello, Who Does Machines)",
-              "defaultArt": {
-                "id": "1hteXMfwA_Rt1wcyI94Ipyz2pkns1UknT",
-                "name": "Ingenious Infiltrator (Donatello, Who Does Machines).png",
-                "thumbId": "1hteXMfwA_Rt1wcyI94Ipyz2pkns1UknT",
-                "label": "Ingenious Infiltrator (Donatello, Who Does Machines)",
-                "source": "extras"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
           "id": "extra-morph",
           "name": "Morph",
           "role": "extra",
@@ -2254,46 +2262,6 @@
           ]
         },
         {
-          "id": "extra-satoru-umezawa-leonardo-one-who-leads",
-          "name": "Satoru Umezawa (Leonardo, One Who Leads)",
-          "role": "extra",
-          "defaultQty": 0,
-          "faces": [
-            {
-              "id": "extra-satoru-umezawa-leonardo-one-who-leads:front",
-              "name": "Satoru Umezawa (Leonardo, One Who Leads)",
-              "defaultArt": {
-                "id": "10BJNJ6_Kh_NfcsY33SYQ2kO3-U15MNzv",
-                "name": "Satoru Umezawa (Leonardo, One Who Leads).png",
-                "thumbId": "10BJNJ6_Kh_NfcsY33SYQ2kO3-U15MNzv",
-                "label": "Satoru Umezawa (Leonardo, One Who Leads)",
-                "source": "extras"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
-          "id": "extra-silent-blade-oni-raphael-cool-but-rude",
-          "name": "Silent-Blade Oni (Raphael, Cool but Rude)",
-          "role": "extra",
-          "defaultQty": 0,
-          "faces": [
-            {
-              "id": "extra-silent-blade-oni-raphael-cool-but-rude:front",
-              "name": "Silent-Blade Oni (Raphael, Cool but Rude)",
-              "defaultArt": {
-                "id": "1gsiXiqcoo2sZaJ91aP3ShBKHlvkRcNHA",
-                "name": "Silent-Blade Oni (Raphael, Cool but Rude).png",
-                "thumbId": "1gsiXiqcoo2sZaJ91aP3ShBKHlvkRcNHA",
-                "label": "Silent-Blade Oni (Raphael, Cool but Rude)",
-                "source": "extras"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
           "id": "extra-tainted-isle-stump-asteroid",
           "name": "Tainted Isle (Stump Asteroid)",
           "role": "extra",
@@ -2307,46 +2275,6 @@
                 "name": "Tainted Isle (Stump Asteroid).png",
                 "thumbId": "1fkZZVG8WACfD-60Q1r9sWeCkUKW3C33c",
                 "label": "Tainted Isle (Stump Asteroid)",
-                "source": "extras"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
-          "id": "extra-thousand-faced-shadow-michelangelo-party-dude",
-          "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)",
-          "role": "extra",
-          "defaultQty": 0,
-          "faces": [
-            {
-              "id": "extra-thousand-faced-shadow-michelangelo-party-dude:front",
-              "name": "Thousand-Faced Shadow (Michelangelo, Party Dude)",
-              "defaultArt": {
-                "id": "1Nnf9f01W2IRkArXNDLrGUTRCU-UPRTi6",
-                "name": "Thousand-Faced Shadow (Michelangelo, Party Dude).png",
-                "thumbId": "1Nnf9f01W2IRkArXNDLrGUTRCU-UPRTi6",
-                "label": "Thousand-Faced Shadow (Michelangelo, Party Dude)",
-                "source": "extras"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
-          "id": "extra-wrexial-risen-deep-leatherhead-torment-unchained",
-          "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)",
-          "role": "extra",
-          "defaultQty": 0,
-          "faces": [
-            {
-              "id": "extra-wrexial-risen-deep-leatherhead-torment-unchained:front",
-              "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)",
-              "defaultArt": {
-                "id": "1pUMMOTpSYMVRf-QemM0ddwEoZAbAkgY_",
-                "name": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained).png",
-                "thumbId": "1pUMMOTpSYMVRf-QemM0ddwEoZAbAkgY_",
-                "label": "Wrexial, the Risen Deep (Leatherhead, Torment Unchained)",
                 "source": "extras"
               },
               "alternates": []
