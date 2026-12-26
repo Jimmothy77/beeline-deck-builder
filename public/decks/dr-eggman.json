@@ -2660,6 +2660,146 @@
               "alternates": []
             }
           ]
+        },
+        {
+          "id": "extra-buried-ruin",
+          "name": "Extra - Buried Ruin",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-buried-ruin:front",
+              "name": "Extra - Buried Ruin",
+              "defaultArt": {
+                "id": "16Hhk0NF9l19ef7P04xVpp-IhklYf4haQ",
+                "name": "Extra - Buried Ruin.jpg",
+                "thumbId": "16Hhk0NF9l19ef7P04xVpp-IhklYf4haQ",
+                "label": "Extra - Buried Ruin",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
+        },
+        {
+          "id": "extra-ensnared-by-the-mara",
+          "name": "Extra - Ensnared by the Mara",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-ensnared-by-the-mara:front",
+              "name": "Extra - Ensnared by the Mara",
+              "defaultArt": {
+                "id": "1we136TVDpqXGEYTugaV7XEMc0NTfKmY4",
+                "name": "Extra - Ensnared by the Mara.jpg",
+                "thumbId": "1we136TVDpqXGEYTugaV7XEMc0NTfKmY4",
+                "label": "Extra - Ensnared by the Mara",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
+        },
+        {
+          "id": "extra-liliana-s-caress",
+          "name": "Extra - Liliana's Caress",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-liliana-s-caress:front",
+              "name": "Extra - Liliana's Caress",
+              "defaultArt": {
+                "id": "1pa8-SXggY219UJVicB835UnnbZvIgMK2",
+                "name": "Extra - Liliana's Caress.jpg",
+                "thumbId": "1pa8-SXggY219UJVicB835UnnbZvIgMK2",
+                "label": "Extra - Liliana's Caress",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
+        },
+        {
+          "id": "extra-planet-killer",
+          "name": "Extra - Planet Killer",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-planet-killer:front",
+              "name": "Extra - Planet Killer",
+              "defaultArt": {
+                "id": "1sn7t9J3pNpBr1HfvcvsUW32rxJzueaV8",
+                "name": "Extra - Planet Killer.jpg",
+                "thumbId": "1sn7t9J3pNpBr1HfvcvsUW32rxJzueaV8",
+                "label": "Extra - Planet Killer",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
+        },
+        {
+          "id": "extra-raiders-wake",
+          "name": "Extra - Raiders' Wake",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-raiders-wake:front",
+              "name": "Extra - Raiders' Wake",
+              "defaultArt": {
+                "id": "1-bXw73G9AXgtBZMJS2HxDhTo2qyzisJG",
+                "name": "Extra - Raiders' Wake.jpg",
+                "thumbId": "1-bXw73G9AXgtBZMJS2HxDhTo2qyzisJG",
+                "label": "Extra - Raiders' Wake",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
+        },
+        {
+          "id": "extra-scrapyard-recombiner",
+          "name": "Extra - Scrapyard Recombiner",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-scrapyard-recombiner:front",
+              "name": "Extra - Scrapyard Recombiner",
+              "defaultArt": {
+                "id": "1nqh73XnQkgMj4qGp7-VAySqvwpmnilPs",
+                "name": "Extra - Scrapyard Recombiner.jpg",
+                "thumbId": "1nqh73XnQkgMj4qGp7-VAySqvwpmnilPs",
+                "label": "Extra - Scrapyard Recombiner",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
+        },
+        {
+          "id": "extra-xander-s-lounge",
+          "name": "Extra - Xander's Lounge",
+          "role": "extra",
+          "defaultQty": 0,
+          "faces": [
+            {
+              "id": "extra-xander-s-lounge:front",
+              "name": "Extra - Xander's Lounge",
+              "defaultArt": {
+                "id": "1qQsT5rvBy-gP0zZ9fRucJ4sTgVj2jYbG",
+                "name": "Extra - Xander's Lounge.jpg",
+                "thumbId": "1qQsT5rvBy-gP0zZ9fRucJ4sTgVj2jYbG",
+                "label": "Extra - Xander's Lounge",
+                "source": "extras"
+              },
+              "alternates": []
+            }
+          ]
         }
       ],
       "backs": [

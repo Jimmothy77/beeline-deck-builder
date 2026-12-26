@@ -1038,8 +1038,37 @@ export function groupStandardEdition(rootIn: RawNode, kind: EditionKind = "stand
   }
   if (kind === "deluxe") absorbDeluxeAlt(full, cards, used);
   markTones(cards, variants, primary, tokenFolder);
-  const sourceFiles = kind === "deluxe" ? filesInsideStandardEdition(root) : [];
+  // Optional prints (Floating World's Dandan, Red Herring, …) stay out of the card list, but Partial Foil
+  // still needs their Standard images as previews: those PDF prints are often too large for Drive to thumbnail.
+  const sourceFiles = kind === "deluxe" ? filesInsideStandardEdition(root) : optionalPreviewFiles(full);
   return finishEdition(kind, [...cards, ...lessCards], collectBacks(backFiles), notes, sourceFiles);
+}
+
+/** Prefer the Optional print that matches the Partial Foil PDF: Small Textbox / No PT, never 2HG. */
+function optionalPreviewRank(path: string): number {
+  const key = path.toLowerCase();
+  if (key.includes("2hg")) return 3;
+  if (key.includes("small textbox") && !key.includes("+ pt") && !key.includes("+pt")) return 0;
+  if (/(^|\/)no pt(\/|$)/.test(key)) return 0;
+  if (key.includes("big textbox") && !key.includes("+ pt") && !key.includes("+pt")) return 1;
+  return 2;
+}
+
+function optionalPreviewFiles(full: RawNode): { id: string; name: string }[] {
+  const optional = foldersOf(full).find((folder) => normalizeKey(folder.name) === "optional");
+  if (!optional) return [];
+  const ranked: { id: string; name: string; rank: number; path: string }[] = [];
+  const visit = (node: RawNode, path: string) => {
+    for (const child of node.children ?? []) {
+      if (child.folder) visit(child, `${path}/${child.name}`);
+      else if (isPrintImage(child.name) && !/\.pdf$/i.test(child.name)) {
+        ranked.push({ id: child.id, name: child.name, rank: optionalPreviewRank(`${path}/${child.name}`), path: `${path}/${child.name}` });
+      }
+    }
+  };
+  visit(optional, optional.name);
+  ranked.sort((a, b) => a.rank - b.rank || naturalCompare(a.path, b.path));
+  return ranked.map(({ id, name }) => ({ id, name }));
 }
 
 function isBlackAndWhiteName(name: string): boolean {
@@ -1565,6 +1594,7 @@ function sameDeck(a: DeckCatalogue, b: DeckCatalogue): boolean {
 /** Image file ids keyed by the same card-name keys used for pairing. PDFs are not previews. */
 function indexPreviewArt(editions: Edition[]): Map<string, string> {
   const map = new Map<string, string>();
+  const faceHits = new Map<string, string[]>();
   const put = (key: string, id: string) => {
     if (key && !map.has(key)) map.set(key, id);
     // A Partial Foil extra is named for the card ("Arid Archway (Abandoned Factory)"), the Standard one
@@ -1572,31 +1602,55 @@ function indexPreviewArt(editions: Edition[]): Map<string, string> {
     const bare = /^extra (.+)$/.exec(key)?.[1];
     if (bare && !map.has(bare)) map.set(bare, id);
   };
+  const consider = (name: string, id: string, faceName?: string, cardName?: string) => {
+    if (/\.pdf$/i.test(name)) return;
+    // "Flip 1" is in every deck's folder: it names no card, so it is never a preview key.
+    if (isNumberedMaskName(name)) return;
+    const parsed = parsePrintName(name);
+    // Numbered arts of one card ("Wastes (The Cage) 1" / "2") share cardNameKey and key.
+    // keyWithVariant keeps the art number so each print finds its own preview.
+    put(parsed.keyWithVariant, id);
+    put(parsed.cardNameKey, id);
+    put(parsed.key, id);
+    if (faceName) put(normalizeKey(faceName), id);
+    if (cardName) put(normalizeKey(cardName), id);
+    if (parsed.facePair && parsed.face) {
+      const faceKey = `face ${parsed.facePair} ${parsed.face}`;
+      const list = faceHits.get(faceKey) ?? [];
+      if (!list.includes(id)) list.push(id);
+      faceHits.set(faceKey, list);
+    }
+  };
   for (const edition of editions) {
     for (const card of edition.cards) {
       for (const face of card.faces) {
         for (const art of [face.defaultArt, ...face.alternates]) {
-          if (!art || /\.pdf$/i.test(art.name)) continue;
-          // "Flip 1" is in every deck's folder: it names no card, so it is never a preview key.
-          if (isNumberedMaskName(art.name)) continue;
-          const parsed = parsePrintName(art.name);
-          // Numbered arts of one card ("Wastes (The Cage) 1" / "2") share cardNameKey and key.
-          // keyWithVariant keeps the art number so each print finds its own preview.
-          put(parsed.keyWithVariant, art.id);
-          put(parsed.cardNameKey, art.id);
-          put(parsed.key, art.id);
-          put(normalizeKey(face.name), art.id);
-          put(normalizeKey(card.name), art.id);
+          if (!art) continue;
+          consider(art.name, art.id, face.name, card.name);
         }
       }
     }
+    // Optional Standard prints kept off the card list, used only as Partial Foil previews.
+    for (const file of edition.sourceFiles ?? []) consider(file.name, file.id);
   }
+  for (const [key, ids] of faceHits) if (ids.length === 1) put(key, ids[0]!);
   return map;
 }
 
 function previewKey(art: ArtFile, faceName: string, cardName: string, thumbs: Map<string, string>): string | undefined {
   const parsed = parsePrintName(art.name);
-  return [parsed.keyWithVariant, parsed.key, parsed.cardNameKey, normalizeKey(faceName), normalizeKey(cardName)].find((item) => item && thumbs.has(item));
+  const exact = [parsed.keyWithVariant, parsed.key, parsed.cardNameKey, normalizeKey(faceName), normalizeKey(cardName)].find((item) => item && thumbs.has(item));
+  if (exact) return exact;
+  // Same face number, renamed print: Partial Foil "7_1_Decklist_Speed" and Standard "7_1_Decklist_Heat".
+  if (parsed.facePair && parsed.face) {
+    const faceKey = `face ${parsed.facePair} ${parsed.face}`;
+    if (thumbs.has(faceKey)) return faceKey;
+  }
+  // One-letter typo or adjacent transposition, and only when exactly one Standard name is that close.
+  // NieR Standard "Extra - Metero Golem" and Ultimate "Extra - Meteor Golem".
+  const wants = [parsed.key, parsed.cardNameKey, normalizeKey(faceName), normalizeKey(cardName)].filter((item) => item.length >= 8);
+  const near = [...thumbs.keys()].filter((key) => !key.startsWith("face ") && wants.some((want) => Math.abs(want.length - key.length) <= 1 && damerau(want, key) === 1));
+  return near.length === 1 ? near[0] : undefined;
 }
 
 function isOwnPreview(name: string): boolean {

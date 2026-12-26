@@ -141,11 +141,36 @@ const NIER_PARTIAL_FOIL_TOKENS: Readonly<Record<number, readonly [front: string,
   17: ["Tezzeret Tokens", "Yurie"],
 };
 
+/**
+ * Vader Partial Foil tokens are files named only "Token N". The Standard edition keeps the
+ * matching Shapeshifter or Treasure under its own name. Both faces of Token N are that same
+ * Standard print. Names only: no Drive ids.
+ */
+const VADER_PARTIAL_FOIL_TOKENS: Readonly<Record<number, string>> = {
+  1: "Shapeshifter 5",
+  2: "Treasure",
+  3: "Shapeshifter 1",
+  4: "Shapeshifter 4",
+  5: "Shapeshifter 7",
+  6: "Shapeshifter 3",
+  7: "Shapeshifter 6",
+  8: "Shapeshifter 2",
+  9: "Shapeshifter 8",
+  10: "Shapeshifter 9",
+};
+
 function numberedTokenFaces(deck: DeckCatalogue, card: DeckCard): string[] | null {
-  if (deck.id !== "nier" && normalizeKey(deck.name) !== "nier") return null;
   const n = numberedTokenIndex(card.faces[0]?.defaultArt?.name ?? card.name);
-  const faces = n === null ? undefined : NIER_PARTIAL_FOIL_TOKENS[n];
-  return faces ? [...faces] : null;
+  if (n === null) return null;
+  if (deck.id === "nier" || normalizeKey(deck.name) === "nier") {
+    const faces = NIER_PARTIAL_FOIL_TOKENS[n];
+    return faces ? [...faces] : null;
+  }
+  if (deck.id === "vader" || normalizeKey(deck.name) === "vader") {
+    const name = VADER_PARTIAL_FOIL_TOKENS[n];
+    return name ? card.faces.map(() => name) : null;
+  }
+  return null;
 }
 
 /**

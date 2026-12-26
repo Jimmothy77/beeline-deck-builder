@@ -1322,17 +1322,28 @@
           ]
         },
         {
-          "id": "main-silundi-isle-weakened-seonandang-tree",
-          "name": "Silundi Isle (Weakened Seonandang Tree)",
+          "id": "main-2-silundi-vision-demonic-vision",
+          "name": "Silundi Vision (Demonic Vision) // Silundi Isle (Weakened Seonandang Tree)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
-              "id": "main-silundi-isle-weakened-seonandang-tree:front",
+              "id": "main-2-silundi-vision-demonic-vision:front",
+              "name": "Silundi Vision (Demonic Vision)",
+              "defaultArt": {
+                "id": "1ZrsKksSQNJFFEyCvK6LYQDFjFuktnKpX",
+                "name": "2_1_Silundi Vision (Demonic Vision).jpg",
+                "thumbId": "1ZrsKksSQNJFFEyCvK6LYQDFjFuktnKpX",
+                "label": "Silundi Vision (Demonic Vision)"
+              },
+              "alternates": []
+            },
+            {
+              "id": "main-2-silundi-vision-demonic-vision:back",
               "name": "Silundi Isle (Weakened Seonandang Tree)",
               "defaultArt": {
                 "id": "1vQ8tAC9gdJMl7RHKlz_kEAxwaRLEALZy",
-                "name": "Silundi Isle (Weakened Seonandang Tree).jpg",
+                "name": "2_2_Silundi Isle (Weakened Seonandang Tree).jpg",
                 "thumbId": "1vQ8tAC9gdJMl7RHKlz_kEAxwaRLEALZy",
                 "label": "Silundi Isle (Weakened Seonandang Tree)"
               },
@@ -1341,38 +1352,30 @@
           ]
         },
         {
-          "id": "main-silundi-vision-demonic-vision",
-          "name": "Silundi Vision (Demonic Vision)",
+          "id": "main-1-sink-into-stupor",
+          "name": "Sink Into Stupor // Soporific Springs (Serene Rooftops)",
           "role": "main",
           "defaultQty": 1,
           "faces": [
             {
-              "id": "main-silundi-vision-demonic-vision:front",
-              "name": "Silundi Vision (Demonic Vision)",
-              "defaultArt": {
-                "id": "1ZrsKksSQNJFFEyCvK6LYQDFjFuktnKpX",
-                "name": "Silundi Vision (Demonic Vision).jpg",
-                "thumbId": "1ZrsKksSQNJFFEyCvK6LYQDFjFuktnKpX",
-                "label": "Silundi Vision (Demonic Vision)"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
-          "id": "main-sink-into-stupor",
-          "name": "Sink Into Stupor",
-          "role": "main",
-          "defaultQty": 1,
-          "faces": [
-            {
-              "id": "main-sink-into-stupor:front",
+              "id": "main-1-sink-into-stupor:front",
               "name": "Sink Into Stupor",
               "defaultArt": {
                 "id": "1PGDmp9KZA6d3ODcIMACRgRB_OWH8O6t3",
-                "name": "Sink Into Stupor.jpg",
+                "name": "1_1_Sink Into Stupor.jpg",
                 "thumbId": "1PGDmp9KZA6d3ODcIMACRgRB_OWH8O6t3",
                 "label": "Sink Into Stupor"
+              },
+              "alternates": []
+            },
+            {
+              "id": "main-1-sink-into-stupor:back",
+              "name": "Soporific Springs (Serene Rooftops)",
+              "defaultArt": {
+                "id": "15U4IyAJUDSmQVCT13tgMUDgpaArbBh1n",
+                "name": "1_2_Soporific Springs (Serene Rooftops).jpg",
+                "thumbId": "15U4IyAJUDSmQVCT13tgMUDgpaArbBh1n",
+                "label": "Soporific Springs (Serene Rooftops)"
               },
               "alternates": []
             }
@@ -1484,25 +1487,6 @@
                 "name": "Songbirds' Blessing (Sunlight Daughter).jpg",
                 "thumbId": "1g06IEiQ8CFkHXH2vN8mhdCaTXsQbZLR0",
                 "label": "Songbirds' Blessing (Sunlight Daughter)"
-              },
-              "alternates": []
-            }
-          ]
-        },
-        {
-          "id": "main-soporific-springs-serene-rooftops",
-          "name": "Soporific Springs (Serene Rooftops)",
-          "role": "main",
-          "defaultQty": 1,
-          "faces": [
-            {
-              "id": "main-soporific-springs-serene-rooftops:front",
-              "name": "Soporific Springs (Serene Rooftops)",
-              "defaultArt": {
-                "id": "15U4IyAJUDSmQVCT13tgMUDgpaArbBh1n",
-                "name": "Soporific Springs (Serene Rooftops).jpg",
-                "thumbId": "15U4IyAJUDSmQVCT13tgMUDgpaArbBh1n",
-                "label": "Soporific Springs (Serene Rooftops)"
               },
               "alternates": []
             }

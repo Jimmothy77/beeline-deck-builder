@@ -17501,7 +17501,7 @@
      "main-arcane-signet-bracelet-of-hope": "1FDGn75ymxvEBFELxhcAuvcVRdOyDo6QU"
     }
    },
-   "note": null,
+   "note": "Some saved art picks were updated to this edition's files.",
    "copies": 100,
    "tone": null,
    "cardBacks": {
@@ -17509,11 +17509,11 @@
    },
    "sha256": {
     "stored": "b1d6d8ff0e5db909fc9f4f5fd170e50753680c6a16ddc38ecc8436f172f55d48",
-    "loaded": "d9ba5f9181207ab8537d66ed8b123602ad95400874702855f2c5823476b32308",
-    "restored": "f26340c0bbf294380e843bbb8fec3eec225133f3d7a0cf1a99207420cae7ea9e",
-    "xml": "f48d773d524c9e624a4bf157b8a6b8d6f7344f1ed0ab7327893cbd3954e0f546"
+    "loaded": "a0ffcfa46ff40894cae655bb1f22ea29ad6956f3539f44d980df54bd96e46479",
+    "restored": "378c9783fd2867681d236baf06134e276d508ffad5d476fb90913773842665d3",
+    "xml": "f6a319b80941700e90ec3e2d538da98235540fd5f2764b3d2179f4dbd6d448c9"
    },
-   "xmlLength": 19103
+   "xmlLength": 19609
   },
   {
    "name": "TMNT (v0.1.36): mid-build, two tokens and an extra raised, one main card lowered, a treatment",
@@ -18582,7 +18582,7 @@
   "dr-eggman/standard": "612669fedde9829bc4fef43e22b7855785d29a2e4e22ae697058e17c5f7f1352",
   "floating-world/standard": "140019a24eb7017c7c38a381438ad5097885044a4845fe8635ec7c6af3133b1f",
   "horror-movie-poster-secret-lair/standard": "error: This export mixes in 1 file(s) that are not part of this deck and print type.",
-  "kpdh/standard": "d939fb8db1ed079fa2a66e239ea8773bfb84bd7ec09781afbd725c526f6c1d4f",
+  "kpdh/standard": "154ce6e8857cbd3ac466f57a4b54c3a5fcde58ed31f98c914ce4e45a79c9dc5f",
   "nier/standard": "12b3f712cf012b98c6079f929de22944f164ad1d0f4202f86a2404bb495530ef",
   "persona-5/standard": "6d49c8f31d08851493e18ee39132cd30efc230d75f7b45a7ebb03488490cf153",
   "silksong/standard": "d1704ad0eefedc25fc5c624e07ef18b012aa68508d2e45d029c0357a2a6324e5",

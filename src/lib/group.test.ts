@@ -862,6 +862,7 @@ describe("free standard layouts that are not named Standard", () => {
     expect(collected.cards.find((card) => card.name === "Arid Archway 2")!.role).toBe("extra");
     expect(collected.cards.some((card) => card.name.startsWith("Dandan"))).toBe(false);
     expect(collected.notes.some((note) => note.name === "Optional")).toBe(true);
+    expect(collected.sourceFiles).toEqual([{ id: "dandan000001", name: "Dandan 1.jpg" }]);
 
     const both = catalogueFromTree(
       folder("bothroot0001", "1_Example Standard Edition", [
@@ -870,6 +871,20 @@ describe("free standard layouts that are not named Standard", () => {
       ]),
     ).editions[0]!;
     expect(both.cards.map((card) => card.name)).toEqual(["Sol Ring"]);
+  });
+
+  it("files a TMNT extra beside the Full Deck print whose name has Drive's (1) copy suffix", () => {
+    const edition = catalogueFromTree(
+      folder("tmntroot001", "TMNT Standard Edition", [
+        folder("tmntfull0001", "Full Deck (800 DPI)", [file("tmntcall0001", "Callidus Assassin (Alopex, Snowswept Shadow)(1).png")]),
+        folder("tmntextra001", "Extras", [file("tmntcall0002", "Callidus Assassin (Alopex, Snowswept Shadow).png")]),
+      ]),
+    ).editions[0]!;
+    expect(edition.cards).toHaveLength(1);
+    expect(edition.cards[0]!.name).toBe("Callidus Assassin (Alopex, Snowswept Shadow)");
+    expect(edition.cards[0]!.role).toBe("main");
+    expect(edition.cards[0]!.faces[0]!.defaultArt?.id).toBe("tmntcall0001");
+    expect(edition.cards[0]!.faces[0]!.alternates.map((art) => art.id)).toEqual(["tmntcall0002"]);
   });
 
   it("joins a deck split across Full Deck and Important Options without duplicating print variants", () => {

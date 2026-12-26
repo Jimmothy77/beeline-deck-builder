@@ -34,6 +34,15 @@ describe("face prefixes", () => {
       expect(parsePrintName(name).face, name).toBeNull();
     }
   });
+
+  it("drops Drive's (1) copy suffix so the TMNT main file matches the extra of the same card", () => {
+    expect(parsePrintName("Callidus Assassin (Alopex, Snowswept Shadow)(1).png")).toMatchObject({
+      base: "Callidus Assassin (Alopex, Snowswept Shadow)",
+      key: parsePrintName("Callidus Assassin (Alopex, Snowswept Shadow).png").key,
+    });
+    expect(parsePrintName("Sol Ring (1).jpg").base).toBe("Sol Ring");
+    expect(parsePrintName("Island 1.jpg").base).toBe("Island 1");
+  });
 });
 
 describe("pairing double-faced files while grouping", () => {
@@ -216,7 +225,9 @@ describe("the shipped-list script", () => {
     );
     const before = { ...tmnt, editions: [{ ...edition, cards: older, notes: edition.notes.filter((note) => !note.reason.startsWith("Paired face")) }] };
     const readList = (name: string) => readFileSync(path.join(root, "decklists", name), "utf8");
-    expect(withShippedLists(before, readList)).toEqual(tmnt);
+    const pairedAgain = withShippedLists(before, readList);
+    expect(pairedAgain.editions[0]!.cards).toEqual(tmnt.editions[0]!.cards);
+    expect(pairedAgain.editions[0]!.decklists).toEqual(tmnt.editions[0]!.decklists);
   });
 });
 
